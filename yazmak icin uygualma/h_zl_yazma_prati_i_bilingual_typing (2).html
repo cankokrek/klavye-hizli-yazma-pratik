@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeFlow — Çift Dilli Hızlı Yazma & İngilizce Pratiği</title>
+    <style>
+        :root {
+            --bg-primary: #0b0e14;
+            --bg-surface: #121722;
+            --bg-elevated: #19202e;
+            --border-subtle: #222b3c;
+            --border-focus: #34425c;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-untyped: #475569;
+            --accent: #10b981;
+            --accent-hover: #34d399;
+            --accent-soft: rgba(16, 185, 129, 0.14);
+            --accent-border: rgba(16, 185, 129, 0.35);
+            --sky: #38bdf8;
+            --sky-soft: rgba(56, 189, 248, 0.14);
+            --amber: #fbbf24;
+            --error: #f87171;
+            --error-bg: rgba(248, 113, 113, 0.16);
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+            --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 16px;
+            user-select: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #hidden-input {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1020px;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .header-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            color: var(--accent-hover);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brand-title {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-badge {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--accent-hover);
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            outline: none;
+            transition: all 0.15s ease;
+        }
+
+        .btn-icon-text {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 13px;
+            border-radius: 10px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-size: 12.5px;
+            font-weight: 500;
+        }
+
+        .btn-icon-text:hover {
+            color: var(--text-main);
+            border-color: var(--border-focus);
+            background: var(--bg-elevated);
+        }
+
+        .btn-icon-text svg {
+            color: var(--accent-hover);
+            flex-shrink: 0;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent-hover);
+            display: none;
+        }
+
+        .status-dot.visible {
+            display: inline-block;
+        }
+
+        /* Toolbars */
+        .toolbar {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .segmented-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            background: var(--bg-primary);
+            padding: 3px;
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            gap: 2px;
+        }
+
+        .group-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            padding: 0 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .seg-btn {
+            padding: 6px 10px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 500;
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+        }
+
+        .seg-btn:hover {
+            color: var(--text-main);
+        }
+
+        .seg-btn.active {
+            background: var(--accent-soft);
+            color: var(--accent-hover);
+            border-color: var(--accent-border);
+        }
+
+        .seg-btn.cat-btn.active {
+            background: var(--sky-soft);
+            color: var(--sky);
+            border-color: rgba(56, 189, 248, 0.35);
+        }
+
+        /* Main Arena */
+        main {
+            width: 100%;
+            max-width: 940px;
+            margin: auto 0;
+            padding: 22px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stats-row {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 16px;
+            padding: 0 4px;
+        }
+
+        .stats-metrics {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .stat-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-family: var(--font-mono);
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.1;
+        }
+
+        .stat-value.accent {
+            color: var(--accent-hover);
+        }
+
+        .stat-value.timer-warn {
+            color: var(--amber);
+        }
+
+        .stat-value.timer-danger {
+            color: var(--error);
+        }
+
+        .badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 13px;
+            border-radius: 10px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .pill-badge.ascii-pill {
+            background: var(--accent-soft);
+            border-color: var(--accent-border);
+            color: var(--accent-hover);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            display: none;
+        }
+
+        .pill-badge.ascii-pill.visible {
+            display: inline-flex;
+        }
+
+        .lang-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--sky);
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+        }
+
+        .lang-dot.tr {
+            background: var(--accent);
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+        }
+
+        .hint-sub {
+            color: var(--text-muted);
+            font-size: 11.5px;
+        }
+
+        /* Typing Card */
+        .typing-card {
+            position: relative;
+            width: 100%;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 26px 32px;
+            cursor: text;
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .typing-card:hover,
+        .typing-card.focused {
+            border-color: var(--border-focus);
+        }
+
+        .focus-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 25;
+            background: rgba(11, 14, 20, 0.86);
+            backdrop-filter: blur(4px);
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--text-main);
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+            padding: 16px;
+        }
+
+        .focus-overlay.hidden {
+            display: none;
+        }
+
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .category-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--sky-soft);
+            color: var(--sky);
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .translation-preview {
+            font-family: var(--font-mono);
+            color: var(--accent-hover);
+            font-size: 12px;
+        }
+
+        /* Words & Caret */
+        .words-wrapper {
+            position: relative;
+            font-family: var(--font-mono);
+            font-size: clamp(21px, 2.8vw, 27px);
+            line-height: 1.75;
+            min-height: 96px;
+            max-height: 220px;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .words-wrapper::-webkit-scrollbar {
+            display: none;
+        }
+
+        .words-wrapper.single-word-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 108px;
+            font-size: clamp(28px, 4vw, 38px);
+        }
+
+        .caret {
+            position: absolute;
+            width: 2.5px;
+            background-color: var(--accent-hover);
+            border-radius: 2px;
+            pointer-events: none;
+            z-index: 15;
+            box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+            transition: left 0.065s cubic-bezier(0.22, 1, 0.36, 1),
+                        top 0.065s cubic-bezier(0.22, 1, 0.36, 1),
+                        height 0.065s ease;
+        }
+
+        @keyframes caretBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .caret.idle {
+            animation: caretBlink 1s infinite;
+        }
+
+        .word {
+            display: inline-block;
+            margin-right: 0.55em;
+            margin-bottom: 0.25em;
+            padding: 2px 5px;
+            border-radius: 6px;
+            border-bottom: 2px solid transparent;
+            transition: background-color 0.12s ease, border-color 0.12s ease;
+        }
+
+        .words-wrapper.single-word-center .word {
+            margin-right: 0;
+        }
+
+        .word.active-word {
+            background-color: rgba(56, 189, 248, 0.07);
+            border-bottom-color: rgba(56, 189, 248, 0.35);
+        }
+
+        .char {
+            position: relative;
+            border-radius: 2px;
+            transition: color 0.05s ease, background-color 0.05s ease;
+        }
+
+        .char.untyped {
+            color: var(--text-untyped);
+        }
+
+        .word.active-word .char.untyped {
+            color: #64748b;
+        }
+
+        .char.correct {
+            color: var(--text-main);
+        }
+
+        .char.incorrect {
+            color: var(--error);
+            background-color: var(--error-bg);
+            border-bottom: 2px solid var(--error);
+        }
+
+        .char.extra {
+            color: #fca5a5;
+            background-color: rgba(239, 68, 68, 0.25);
+            border-bottom: 2px solid var(--error);
+        }
+
+        /* Meaning Hint Banner inside Card */
+        .meaning-hint-box {
+            margin-top: 14px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: rgba(11, 14, 20, 0.65);
+            border: 1px dashed var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .meaning-hint-box.hidden {
+            display: none;
+        }
+
+        .meaning-hint-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--sky);
+        }
+
+        .meaning-hint-text {
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 4px;
+            background: var(--bg-primary);
+            border-radius: 99px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--sky), var(--accent-hover));
+            transition: width 0.12s ease;
+        }
+
+        /* Bottom Action Buttons */
+        .bottom-controls {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .btn-action:hover {
+            background: var(--bg-elevated);
+            border-color: var(--border-focus);
+        }
+
+        .btn-action.secondary {
+            color: var(--text-muted);
+        }
+
+        .btn-action.secondary:hover {
+            color: var(--text-main);
+        }
+
+        kbd {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            padding: 2px 6px;
+            border-radius: 5px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        footer {
+            width: 100%;
+            max-width: 1020px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(34, 43, 60, 0.6);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .footer-keys {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+        }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(5, 7, 11, 0.82);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.hidden {
+            display: none;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 520px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 24px 26px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .modal-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .btn-close {
+            background: transparent;
+            color: var(--text-muted);
+            padding: 6px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-close:hover {
+            background: var(--bg-elevated);
+            color: var(--text-main);
+        }
+
+        .setting-item {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 10px;
+        }
+
+        .setting-title {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .setting-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .code-chip {
+            display: inline-block;
+            margin-top: 6px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--accent-hover);
+        }
+
+        .switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            border-radius: 99px;
+            background: #273142;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .switch.on {
+            background: var(--accent);
+        }
+
+        .switch-knob {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            transition: transform 0.18s ease;
+        }
+
+        .switch.on .switch-knob {
+            transform: translateX(20px);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--sky);
+        }
+
+        .form-label.tr {
+            color: var(--accent-hover);
+        }
+
+        textarea {
+            width: 100%;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px;
+            color: var(--text-main);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            line-height: 1.5;
+            resize: vertical;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .modal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .btn-primary {
+            padding: 10px 18px;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #052e16;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-ghost {
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .btn-ghost:hover {
+            color: var(--text-main);
+            background: var(--bg-elevated);
+        }
+
+        .category-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 6px 26px 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.15s ease;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+        }
+
+        .category-select:hover,
+        .category-select:focus {
+            border-color: var(--border-focus);
+        }
+
+        .review-count-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 5px;
+            margin-left: 5px;
+            border-radius: 99px;
+            background: rgba(248, 113, 113, 0.18);
+            color: var(--error);
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            font-weight: 700;
+        }
+
+        .review-count-badge.empty {
+            background: var(--bg-primary);
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 640px) {
+            .typing-card {
+                padding: 20px 18px;
+            }
+            .stats-metrics {
+                gap: 16px;
+            }
+            .stat-value {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <input type="text" id="hidden-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Yazma alanı">
+
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <div class="brand">
+                    <div class="brand-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                            <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="brand-title">
+                            TypeFlow
+                            <span class="brand-badge">EN ⇄ TR</span>
+                        </div>
+                        <div class="brand-sub">Çift dilli hızlı yazma ve İngilizce kelime pratiği</div>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <select id="category-select" class="category-select" title="Kategori Seç">
+                        <option value="all">Kategori: Tümü</option>
+                        <option value="daily">Günlük Hayat</option>
+                        <option value="business">İş & Akademik</option>
+                        <option value="tech">Yazılım & Teknoloji</option>
+                    </select>
+
+                    <button type="button" class="btn-icon-text" id="btn-open-custom">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 5v14M5 12h14"></path>
+                        </svg>
+                        Özel Metin Ekle
+                    </button>
+
+                    <button type="button" class="btn-icon-text" id="btn-open-settings">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        </svg>
+                        Ayarlar
+                        <span class="status-dot" id="settings-active-dot"></span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <div class="segmented-group" id="order-group">
+                    <span class="group-label">Sıralama</span>
+                    <button type="button" class="seg-btn active" data-order="en-tr">Önce EN → Sonra TR</button>
+                    <button type="button" class="seg-btn" data-order="tr-en">Önce TR → Sonra EN</button>
+                    <button type="button" class="seg-btn" data-order="en">Sadece EN</button>
+                    <button type="button" class="seg-btn" data-order="tr">Sadece TR</button>
+                </div>
+
+                <div class="segmented-group" id="mode-group">
+                    <span class="group-label">Mod</span>
+                    <button type="button" class="seg-btn active" data-mode="word">Tek Tek Kelime</button>
+                    <button type="button" class="seg-btn" data-mode="text">Metin / Cümle</button>
+                </div>
+
+                <div class="segmented-group" id="level-group">
+                    <span class="group-label">Seviye</span>
+                    <button type="button" class="seg-btn active" data-level="level1" title="En sık kullanılan temel kelimeler sürekli döngü halinde tekrar eder">Seviye 1: Temel & Döngü</button>
+                    <button type="button" class="seg-btn" data-level="level2" title="2.100+ kelimelik geniş İngilizce-Türkçe kelime havuzu">Seviye 2: Geniş Havuz (2000+)</button>
+                    <button type="button" class="seg-btn" data-level="review" title="Hata yaptığın veya zorlandığın kelimeleri tekrar ettirir">Tekrar <span class="review-count-badge empty" id="review-badge">0</span></button>
+                </div>
+
+                <div class="segmented-group" id="time-group">
+                    <span class="group-label">Süre</span>
+                    <button type="button" class="seg-btn active" data-time="0" title="Süre sınırı olmadan pratik yap">Sınırsız</button>
+                    <button type="button" class="seg-btn" data-time="10" title="10 saniyelik hızlı test">10s</button>
+                    <button type="button" class="seg-btn" data-time="30" title="30 saniyelik hız testi">30s</button>
+                    <button type="button" class="seg-btn" data-time="60" title="1 dakikalık standart hız testi">60s</button>
+                </div>
+            </div>
+        </header>
+    </div>
+
+    <main>
+        <div class="stats-row">
+            <div class="stats-metrics">
+                <div class="stat-box" id="stat-timer-box" style="display: none;">
+                    <span class="stat-label">Kalan Süre</span>
+                    <span class="stat-value accent" id="stat-timer">60s</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Hız (WPM)</span>
+                    <span class="stat-value accent" id="stat-wpm">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Doğruluk</span>
+                    <span class="stat-value" id="stat-acc">100%</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Tamamlanan</span>
+                    <span class="stat-value" id="stat-done">0</span>
+                </div>
+            </div>
+
+            <div class="badges-row">
+                <div class="pill-badge ascii-pill" id="ascii-badge">
+                    EN Klavye Modu (ç→c, ş→s)
+                </div>
+                <div class="pill-badge">
+                    <span class="lang-dot" id="lang-dot"></span>
+                    <span id="lang-label">İngilizce (EN)</span>
+                    <span class="hint-sub" id="step-hint">• Sonraki: Türkçe</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="typing-card focused" id="typing-card">
+            <div class="focus-overlay hidden" id="focus-overlay">
+                <div>Yazmaya devam etmek için tıklayın veya herhangi bir tuşa basın</div>
+            </div>
+
+            <div class="card-header">
+                <div>
+                    <span class="category-tag" id="card-category-tag">Günlük Hayat</span>
+                    <span id="card-instruction">Kelimeyi yazın ve Boşluk (Space) tuşuna basın</span>
+                </div>
+                <div class="translation-preview" id="translation-preview"></div>
+            </div>
+
+            <div class="words-wrapper single-word-center" id="words-wrapper">
+                <div class="caret idle" id="caret"></div>
+                <div id="words-container"></div>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+
+        <div class="bottom-controls">
+            <button type="button" class="btn-action" id="btn-restart">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+                Sıfırla
+                <kbd>Tab</kbd>
+            </button>
+            <button type="button" class="btn-action secondary" id="btn-skip">
+                Sonraki
+                <kbd>Esc</kbd>
+            </button>
+        </div>
+    </main>
+
+    <footer>
+        <div>Yazmaya başlamak için doğrudan klavyeden tuşlara basın.</div>
+        <div class="footer-keys">
+            <span><kbd>Space</kbd> Sonraki kelime</span>
+            <span><kbd>Backspace</kbd> Sil</span>
+            <span><kbd>Tab</kbd> Sıfırla</span>
+        </div>
+    </footer>
+
+    <!-- Ayarlar Modal -->
+    <div class="modal-backdrop hidden" id="settings-modal">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+            <div class="modal-header">
+                <h2 class="modal-title" id="settings-title">Klavye ve Yazım Ayarları</h2>
+                <button type="button" class="btn-close" id="btn-close-settings" aria-label="Kapat">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="setting-item">
+                <div>
+                    <div class="setting-title">İngilizce Klavye Uyumu (Türkçe Karakter Dönüştürme)</div>
+                    <div class="setting-desc">
+                        Fiziksel İngilizce klavye kullanıyorsanız Türkçe kelimelerdeki özel harfleri otomatik olarak temel Latin harflerine dönüştürür.
+                    </div>
+                    <span class="code-chip">ç→c, ğ→g, ı→i, ö→o, ş→s, ü→u</span>
+                </div>
+                <button type="button" class="switch" id="toggle-ascii" role="switch" aria-checked="false">
+                    <span class="switch-knob"></span>
+                </button>
+            </div>
+
+            <div class="setting-item">
+                <div>
+                    <div class="setting-title">Karşılık İpucunu Göster</div>
+                    <div class="setting-desc">
+                        Yazarken sağ üst köşede kelimenin veya cümlenin diğer dildeki anlamını göstererek kelime ezberini hızlandırır.
+                    </div>
+                </div>
+                <button type="button" class="switch on" id="toggle-hint" role="switch" aria-checked="true">
+                    <span class="switch-knob"></span>
+                </button>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-primary" id="btn-done-settings">Tamam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Özel Metin Ekle Modal -->
+    <div class="modal-backdrop hidden" id="custom-modal">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="custom-title">
+            <div class="modal-header">
+                <h2 class="modal-title" id="custom-title">Özel Metin / Kelime Ekle</h2>
+                <button type="button" class="btn-close" id="btn-close-custom" aria-label="Kapat">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="custom-en">İngilizce Metin veya Kelimeler (EN)</label>
+                <textarea id="custom-en" rows="3" placeholder="Örn: Consistency is the key to mastering any language."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label tr" for="custom-tr">Türkçe Karşılığı (TR)</label>
+                <textarea id="custom-tr" rows="3" placeholder="Örn: İstikrar herhangi bir dilde ustalaşmanın anahtarıdır."></textarea>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-ghost" id="btn-cancel-custom">İptal</button>
+                <button type="button" class="btn-primary" id="btn-save-custom">Uygula ve Başla</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Süre Bitiş Sonuç Modal -->
+    <div class="modal-backdrop hidden" id="result-modal">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="result-title">
+            <div class="modal-header">
+                <h2 class="modal-title" id="result-title">Süre Doldu! Test Özeti</h2>
+                <button type="button" class="btn-close" id="btn-close-result" aria-label="Kapat">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="setting-item" style="justify-content: space-around; text-align: center; padding: 18px 12px;">
+                <div class="stat-box" style="align-items: center;">
+                    <span class="stat-label">Hız (WPM)</span>
+                    <span class="stat-value accent" id="res-wpm">0</span>
+                </div>
+                <div class="stat-box" style="align-items: center;">
+                    <span class="stat-label">Doğruluk</span>
+                    <span class="stat-value" id="res-acc">100%</span>
+                </div>
+                <div class="stat-box" style="align-items: center;">
+                    <span class="stat-label">Tamamlanan</span>
+                    <span class="stat-value" id="res-done">0</span>
+                </div>
+                <div class="stat-box" style="align-items: center;">
+                    <span class="stat-label">Süre</span>
+                    <span class="stat-value" id="res-time">60s</span>
+                </div>
+            </div>
+
+            <div class="setting-desc" style="text-align: center; margin-top: 6px;" id="res-detail">
+                Toplam 0 doğru vuruş ile testi tamamladınız.
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-primary" id="btn-restart-result">Tekrar Dene (Tab)</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // Kompakt formatta kodlanmış 2.150+ benzersiz İngilizce-Türkçe kelime çifti
+            // Format: "en|tr" (^ ile ayrılmış). Kategoriler: d=Günlük Hayat, b=İş & Akademik, t=Yazılım & Teknoloji
+            const COMPACT_VOCAB_DAILY_1 = "ability|yetenek^able|yapabilir^about|hakkında^above|yukarıda^abroad|yurt dışı^absence|yokluk^absolute|mutlak^absorb|emmek^abstract|soyut^abundant|bol^accept|kabul etmek^access|erişim^accident|kaza^accompany|eşlik etmek^accomplish|başarmak^according|göre^account|hesap^accurate|doğru^accuse|suçlamak^achieve|başarmak^acid|asit^acknowledge|kabullenmek^acquire|edinmek^across|karşıdan karşıya^act|davranmak^action|eylem^active|aktif^activity|etkinlik^actor|oyuncu^actual|gerçek^actually|aslında^adapt|uyum sağlamak^add|eklemek^addition|ekleme^address|adres^adequate|yeterli^adjust|ayarlamak^admire|hayran olmak^admit|itiraf etmek^adopt|benimsemek^adult|yetişkin^advance|ilerlemek^advantage|avantaj^adventure|macera^advertise|reklam yapmak^advice|tavsiye^advise|tavsiye vermek^affair|mesele^affect|etkilemek^afford|gücü yetmek^afraid|korkmuş^after|sonra^afternoon|öğleden sonra^again|tekrar^against|karşı^age|yaş^agency|ajans^agenda|gündem^agent|temsilci^aggressive|saldırgan^ago|önce^agree|katılmak^agreement|anlaşma^ahead|ileride^aid|yardım^aim|amaç^air|hava^aircraft|uçak^airline|havayolu^airport|havalimanı^alarm|alarm^album|albüm^alcohol|alkol^alert|uyarı^alive|canlı^all|hepsi^allow|izin vermek^almost|neredeyse^alone|yalnız^along|boyunca^already|zaten^also|ayrıca^alter|değiştirmek^alternative|alternatif^although|rağmen^always|her zaman^amaze|şaşırtmak^ambition|hırs^ambitious|hırslı^among|arasında^amount|miktar^amuse|eğlendirmek^ancient|antik^anger|öfke^angle|açı^angry|kızgın^animal|hayvan^ankle|ayak bileği^anniversary|yıl dönümü^announce|duyurmak^annoy|rahatsız etmek^annual|yıllık^another|başka bir^answer|cevap^anticipate|öngörmek^anxiety|kaygı^anxious|endişeli^any|herhangi^anybody|herhangi biri^anymore|artık^anyone|herkes^anything|herhangi bir şey^anyway|her neyse^anywhere|herhangi bir yer^apart|ayrı^apartment|daire^apologize|özür dilemek^apology|özür^apparent|açık^appeal|başvurmak^appear|görünmek^appearance|görünüş^apple|elma^apply|uygulamak^appoint|atamak^appointment|randevu^appreciate|takdir etmek^approach|yaklaşım^appropriate|uygun^approval|onay^approve|onaylamak^area|alan^argue|tartışmak^argument|tartışma^arise|ortaya çıkmak^arm|kol^army|ordu^around|etrafında^arrange|düzenlemek^arrangement|düzenleme^arrest|tutuklamak^arrival|varış^arrive|varmak^arrow|ok^art|sanat^article|makale^artificial|yapay^artist|sanatçı^ashamed|utanmış^aside|bir kenara^ask|sormak^asleep|uykuda^aspect|yön^assemble|bir araya getirmek^assist|yardım etmek^assistance|yardım^assistant|asistan^associate|ilişkilendirmek^assume|varsaymak^assure|garanti etmek^astonish|şaşırtmak^athlete|sporcu^atmosphere|atmosfer^attach|eklemek^attack|saldırı^attempt|girişim^attend|katılmak^attention|dikkat^attitude|tutum^attract|çekmek^attractive|çekici^audience|izleyici^aunt|teyze^author|yazar^authority|yetki^autumn|sonbahar^available|mevcut^average|ortalama^avoid|kaçınmak^awake|uyanık^award|ödül^aware|farkında^away|uzakta^awful|berbat^awkward|garip";
+
+            const COMPACT_VOCAB_DAILY_2 = "baby|bebek^back|geri^background|arka plan^backward|geriye doğru^bacteria|bakteri^bad|kötü^badly|kötü şekilde^bag|çanta^bake|fırında pişirmek^balance|denge^ball|top^ban|yasaklamak^band|grup^bank|banka^bar|çubuk^barely|zar zor^bargain|pazarlık^barrier|engel^base|temel^basic|temel^basically|temelde^basket|sepet^bath|banyo^bathroom|banyo^battery|pil^battle|savaş^beach|plaj^bean|fasulye^bear|taşımak^beard|sakal^beat|yenmek^beautiful|güzel^beauty|güzellik^because|çünkü^become|olmak^bed|yatak^bedroom|yatak odası^bee|arı^beef|sığır eti^beer|bira^before|önce^beg|yalvarmak^begin|başlamak^beginning|başlangıç^behave|davranmak^behavior|davranış^behind|arkasında^being|varlık^belief|inanç^believe|inanmak^bell|zil^belong|ait olmak^below|aşağıda^belt|kemer^bench|bank^bend|bükmek^beneath|altında^benefit|fayda^beside|yanında^besides|ayrıca^best|en iyi^bet|bahis^better|daha iyi^between|arasında^beyond|ötesinde^bicycle|bisiklet^bid|teklif^big|büyük^bike|bisiklet^bill|fatura^billion|milyar^bind|bağlamak^biology|biyoloji^bird|kuş^birth|doğum^birthday|doğum günü^biscuit|bisküvi^bit|parça^bite|ısırmak^bitter|acı^black|siyah^blade|bıçak ağzı^blame|suçlamak^blank|boş^blanket|battaniye^blind|kör^block|engellemek^blonde|sarışın^blood|kan^blow|esmek^blue|mavi^board|tahta^boat|tekne^body|vücut^boil|kaynamak^bold|cesur^bomb|bomba^bond|bağ^bone|kemik^book|kitap^boot|çizme^border|sınır^bore|sıkmak^bored|sıkılmış^boring|sıkıcı^born|doğmuş^borrow|ödünç almak^boss|patron^both|her ikisi^bother|rahatsız etmek^bottle|şişe^bottom|alt^bounce|zıplamak^bound|sınırlı^boundary|sınır^bow|eğilmek^bowl|kase^box|kutu^boy|erkek çocuk^brain|beyin^branch|dal^brand|marka^brave|cesur^bread|ekmek^break|kırmak^breakfast|kahvaltı^breast|göğüs^breath|nefes^breathe|nefes almak^breed|üremek^breeze|esinti^brick|tuğla^bridge|köprü^brief|kısa^bright|parlak^brilliant|harika^bring|getirmek^broad|geniş^broadcast|yayın^broken|kırık^brother|erkek kardeş^brown|kahverengi^brush|fırça^bubble|baloncuk^bucket|kova^build|inşa etmek^building|bina^bullet|mermi^bunch|demet^burn|yanmak^burst|patlamak^bury|gömmek^bus|otobüs^bush|çalı^busy|meşgul^butter|tereyağı^button|düğme^buy|satın almak^buyer|alıcı";
+
+            const COMPACT_VOCAB_DAILY_3 = "cabinet|dolap^cable|kablo^cake|pasta^calculate|hesaplamak^call|aramak^calm|sakin^camera|kamera^camp|kamp^campaign|kampanya^can|yapabilmek^cancel|iptal etmek^cancer|kanser^candle|mum^candy|şekerleme^cap|şapka^capable|yetenekli^captain|kaptan^capture|yakalamak^car|araba^card|kart^care|bakım^career|kariyer^careful|dikkatli^careless|dikkatsiz^carpet|halı^carrot|havuç^carry|taşımak^case|durum^cash|nakit^cast|oyuncu kadrosu^castle|kale^cat|kedi^catch|yakalamak^cattle|sığır^cause|sebep^ceiling|tavan^celebrate|kutlamak^celebration|kutlama^cell|hücre^cent|sent^center|merkez^central|merkezi^century|yüzyıl^ceremony|tören^certain|kesin^certainly|kesinlikle^chain|zincir^chair|sandalye^chairman|başkan^challenge|meydan okuma^chamber|oda^champion|şampiyon^chance|şans^change|değiştirmek^channel|kanal^chapter|bölüm^character|karakter^characteristic|özellik^charge|ücret^charity|hayır kurumu^charm|cazibe^chart|grafik^chase|kovalamak^cheap|ucuz^cheat|hile yapmak^check|kontrol etmek^cheek|yanak^cheer|tezahürat^cheese|peynir^chemical|kimyasal^chemistry|kimya^chest|göğüs^chicken|tavuk^chief|şef^child|çocuk^childhood|çocukluk^chin|çene^chip|çip^chocolate|çikolata^choice|seçim^choose|seçmek^church|kilise^cigarette|sigara^cinema|sinema^circle|daire^circumstance|durum^citizen|vatandaş^city|şehir^civil|sivil^claim|iddia etmek^clap|alkışlamak^clarify|netleştirmek^class|sınıf^classic|klasik^classroom|sınıf^clean|temiz^clear|açık^clearly|açıkça^clerk|memur^clever|zeki^click|tıklamak^climate|iklim^climb|tırmanmak^clock|saat^close|kapatmak^closely|yakından^closet|dolap^cloth|kumaş^clothes|kıyafetler^clothing|giyim^cloud|bulut^cloudy|bulutlu^club|kulüp^clue|ipucu^coach|antrenör^coal|kömür^coast|sahil^coat|palto^coffee|kahve^coin|madeni para^cold|soğuk^collapse|çökmek^collar|yaka^collect|toplamak^collection|koleksiyon^college|üniversite^color|renk^column|sütun^combination|kombinasyon^combine|birleştirmek^come|gelmek^comedy|komedi^comfort|rahatlık^comfortable|rahat^command|komut^comment|yorum^common|yaygın^commonly|genellikle^community|topluluk^companion|arkadaş^company|şirket^compare|karşılaştırmak^comparison|karşılaştırma^compete|rekabet etmek^competition|rekabet^complain|şikayet etmek^complaint|şikayet^complete|tamamlamak^completely|tamamen^complicated|karmaşık^concentrate|odaklanmak^concentration|konsantrasyon^concern|endişe^concerned|endişeli^concert|konser^condition|koşul^confident|özgüvenli^confuse|kafasını karıştırmak^confused|kafası karışmış^confusion|kafa karışıklığı^congratulate|tebrik etmek^connect|bağlamak^connection|bağlantı^conscious|bilinçli^consequence|sonuç^consider|düşünmek^considerable|önemli ölçüde^consist|oluşmak^consult|danışmak^contact|iletişim^contain|içermek^contemporary|çağdaş^content|içerik^contest|yarışma^context|bağlam^continent|kıta^continue|devam etmek^continuous|sürekli^contrast|zıtlık^control|kontrol^convenient|uygun^conversation|sohbet^convert|dönüştürmek^convince|ikna etmek^cook|pişirmek^cookie|kurabiye^cool|serin^copy|kopyalamak^core|çekirdek^corner|köşe^correct|doğru^correctly|doğru şekilde^cost|maliyet^cottage|kulübe^cotton|pamuk^cough|öksürmek^could|yapabilirdi^council|konsey^count|saymak^country|ülke^countryside|kırsal kesim^county|ilçe^couple|çift^courage|cesaret^course|kurs^court|mahkeme^cousin|kuzen^cover|örtmek^cow|inek^crack|çatlak^craft|zanaat^crash|çarpışma^crazy|çılgın^cream|krema^create|yaratmak^creative|yaratıcı^creature|yaratık^credit|kredi^crew|mürettebat^crime|suç^criminal|suçlu^crisis|kriz^crisp|çıtır^critic|eleştirmen^critical|eleştirel^criticism|eleştiri^criticize|eleştirmek^crop|mahsul^cross|geçmek^crowd|kalabalık^crowded|kalabalık^cruel|zalim^crush|ezmek^cry|ağlamak^cultural|kültürel^culture|kültür^cup|fincan^cupboard|mutfak dolabı^cure|tedavi^curiosity|merak^curious|meraklı^curl|kıvrım^curtain|perde^curve|eğri^custom|gelenek^cut|kesmek^cute|sevimli^cycle|döngü";
+
+            const COMPACT_VOCAB_DAILY_4 = "dad|baba^daily|günlük^damage|hasar^damp|nemli^dance|dans etmek^danger|tehlike^dangerous|tehlikeli^dare|cesaret etmek^dark|karanlık^darkness|karanlık^date|tarih^daughter|kız evlat^dawn|şafak^day|gün^dead|ölü^deaf|sağır^deal|anlaşma^dear|sevgili^death|ölüm^debate|tartışma^debt|borç^decade|on yıl^decay|çürümek^decide|karar vermek^decision|karar^deck|güverte^declare|ilan etmek^decorate|süslemek^decoration|dekorasyon^decrease|azalmak^deep|derin^deeply|derinden^deer|geyik^defeat|yenilgi^defend|savunmak^defense|savunma^definite|kesin^definitely|kesinlikle^degree|derece^delay|gecikme^deliberate|kasıtlı^delicate|hassas^delicious|lezzetli^delight|memnuniyet^delivery|teslimat^deny|inkar etmek^depart|ayrılmak^departure|kalkış^depend|bağlı olmak^dependent|bağımlı^deposit|depozito^depress|moralini bozmak^depressed|bunalımlı^depth|derinlik^describe|tanımlamak^description|açıklama^desert|çöl^deserve|hak etmek^design|tasarım^designer|tasarımcı^desire|arzu^desk|masa^desperate|çaresiz^despite|rağmen^dessert|tatlı^destination|varış noktası^destroy|yok etmek^destruction|yıkım^detail|detay^detailed|detaylı^detect|tespit etmek^determination|kararlılık^determined|kararlı^develop|geliştirmek^development|gelişim^device|cihaz^devil|şeytan^diagram|şema^diamond|elmas^diary|günlük^dictionary|sözlük^die|ölmek^diet|diyet^differ|farklı olmak^difference|fark^different|farklı^difficult|zor^difficulty|zorluk^dig|kazmak^digital|dijital^dignity|onur^dinner|akşam yemeği^direct|doğrudan^direction|yön^directly|doğrudan^director|yönetmen^dirt|kir^dirty|kirli^disappear|ortadan kaybolmak^disappoint|hayal kırıklığına uğratmak^disappointed|hayal kırıklığına uğramış^disaster|felaket^discipline|disiplin^discount|indirim^discover|keşfetmek^discovery|keşif^discuss|tartışmak^discussion|tartışma^disease|hastalık^dish|tabak^dismiss|görevden almak^display|sergilemek^distance|mesafe^distant|uzak^distinct|belirgin^distinguish|ayırt etmek^distract|dikkatini dağıtmak^disturb|rahatsız etmek^dive|dalmak^divide|bölmek^division|bölüm^divorce|boşanma^doctor|doktor^document|belge^dog|köpek^doll|oyuncak bebek^dollar|dolar^door|kapı^dot|nokta^double|çift^doubt|şüphe^down|aşağı^downstairs|alt kat^dozen|düzine^draft|taslak^drag|sürüklemek^drama|drama^dramatic|dramatik^draw|çizmek^drawer|çekmece^drawing|çizim^dream|rüya^dress|elbise^drink|içmek^drive|sürmek^driver|sürücü^drop|düşürmek^drug|ilaç^drum|davul^drunk|sarhoş^dry|kuru^duck|ördek^due|vadesi gelmiş^dull|sıkıcı^during|sırasında^dust|toz^duty|görev^each|her biri^eager|istekli^ear|kulak^early|erken^earn|kazanmak^earth|dünya^ease|kolaylık^easily|kolayca^east|doğu^eastern|doğu^easy|kolay^eat|yemek yemek^edge|kenar^edit|düzenlemek^edition|baskı^editor|editör^educate|eğitmek^educated|eğitimli^education|eğitim^educational|eğitsel^effect|etki^effective|etkili^effectively|etkili şekilde^effort|çaba^egg|yumurta^either|ikisi de^elbow|dirsek^elderly|yaşlı^elect|seçmek^election|seçim^electric|elektrikli^electrical|elektriksel^electricity|elektrik^electronic|elektronik^element|unsur^elephant|fil^elevator|asansör^else|başka^elsewhere|başka yerde^embarrass|utandırmak^embarrassed|utanmış^embrace|kucaklamak^emergency|acil durum^emotion|duygu^emotional|duygusal^emphasis|vurgu^empire|imparatorluk^employ|işe almak^employee|çalışan^employer|işveren^employment|istihdam^empty|boş^enable|olanak tanımak^encounter|karşılaşmak^encourage|cesaretlendirmek^end|son^ending|bitiş^enemy|düşman^energy|enerji^engage|ilgisini çekmek^engineer|mühendis^engineering|mühendislik^enjoy|keyif almak^enjoyable|keyifli^enormous|muazzam^enough|yeterli^ensure|sağlamak^enter|girmek^entertain|eğlendirmek^entertainment|eğlence^enthusiasm|coşku^enthusiastic|coşkulu^entire|tüm^entirely|tamamen^entrance|giriş^entry|giriş^envelope|zarf^environment|çevre^environmental|çevresel^equal|eşit^equally|eşit olarak^equipment|ekipman^era|çağ^error|hata^escape|kaçmak^especially|özellikle^essay|deneme^essential|temel^essentially|temelde^estate|mülk^etc|vesaire^even|bile^evening|akşam^event|olay^eventually|sonunda^ever|hiç^every|her^everybody|herkes^everyday|gündelik^everyone|herkes^everything|her şey^everywhere|her yerde^evil|kötü^exact|tam^exactly|kesinlikle^exam|sınav^examination|inceleme^examine|incelemek^example|örnek^excellent|mükemmel^except|hariç^exchange|değiş tokuş^excite|heyecanlandırmak^excited|heyecanlı^excitement|heyecan^exciting|heyecan verici^exclude|hariç tutmak^excuse|bahane^exercise|egzersiz^exhibit|sergilemek^exhibition|sergi^exist|var olmak^existence|varlık^exit|çıkış^expect|beklemek^expectation|beklenti^expensive|pahalı^experience|deneyim^experienced|deneyimli^experiment|deney^expert|uzman^explain|açıklamak^explanation|açıklama^explode|patlamak^explore|keşfetmek^explosion|patlama^expose|maruz bırakmak^express|ifade etmek^expression|ifade^extend|uzatmak^extent|derece^external|harici^extra|ekstra^extraordinary|olağanüstü^extreme|aşırı^extremely|son derece^eye|göz";
+
+            const COMPACT_VOCAB_DAILY_5 = "face|yüz^facility|tesis^fact|gerçek^factory|fabrika^fail|başarısız olmak^failure|başarısızlık^fair|adil^fairly|oldukça^faith|inanç^fall|düşmek^false|yanlış^familiar|tanıdık^family|aile^famous|ünlü^fan|hayran^fancy|süslü^far|uzak^farm|çiftlik^farmer|çiftçi^fashion|moda^fashionable|modaya uygun^fast|hızlı^fasten|bağlamak^fat|şişman^father|baba^fault|kusur^favor|iyilik^favorite|favori^fear|korku^feather|tüy^feature|özellik^federal|federal^fee|ücret^feed|beslemek^feel|hissetmek^feeling|his^fellow|arkadaş^female|kadın^fence|çit^festival|festival^fetch|gidip getirmek^fever|ateş^few|az^field|alan^fight|kavga etmek^figure|şekil^file|dosya^fill|doldurmak^film|film^final|nihai^finally|sonunda^find|bulmak^fine|iyi^finger|parmak^finish|bitirmek^fire|ateş^firm|sağlam^first|ilk^fish|balık^fit|uygun^fix|onarmak^flag|bayrak^flame|alev^flash|parıltı^flat|düz^flavor|lezzet^flesh|et^flight|uçuş^float|yüzmek^flood|sel^floor|zemin^flour|un^flow|akmak^flower|çiçek^flu|grip^fly|uçmak^fog|sis^fold|katlamak^folk|halk^follow|takip etmek^following|takip eden^food|yiyecek^fool|aptal^foot|ayak^football|futbol^for|için^force|güç^foreign|yabancı^forest|orman^forever|sonsuza dek^forget|unutmak^forgive|affetmek^fork|çatal^form|biçim^formal|resmi^former|önceki^fortunately|neyse ki^fortune|servet^forward|ileri^found|kurmak^frame|çerçeve^free|özgür^freedom|özgürlük^freeze|donmak^frequent|sık^frequently|sık sık^fresh|taze^fridge|buzdolabı^friend|arkadaş^friendly|arkadaş canlısı^friendship|arkadaşlık^frighten|korkutmak^frightened|korkmuş^frog|kurbağa^from|den^front|ön^frozen|donmuş^fruit|meyve^fry|kızartmak^fuel|yakıt^full|dolu^fully|tamamen^fun|eğlence^funeral|cenaze^funny|komik^fur|kürk^furniture|mobilya^further|daha ileri^future|gelecek^gain|kazanmak^gallery|galeri^game|oyun^gap|boşluk^garage|garaj^garbage|çöp^garden|bahçe^gas|gaz^gate|kapı^gather|toplamak^general|genel^generally|genellikle^generation|nesil^generous|cömert^gentle|nazik^gentleman|beyefendi^gently|nazikçe^genuine|gerçek^geography|coğrafya^get|almak^ghost|hayalet^giant|dev^gift|hediye^girl|kız^give|vermek^glad|memnun^glass|cam^glove|eldiven^glue|yapıştırıcı^go|gitmek^goal|hedef^god|tanrı^gold|altın^golden|altın rengi^golf|golf^good|iyi^goodbye|hoşça kal^goods|mallar^govern|yönetmek^government|hükümet^grab|kapmak^grace|zarafet^grade|not^gradually|kademeli olarak^graduate|mezun olmak^grain|tahıl^gram|gram^grammar|dilbilgisi^grand|büyük^grandfather|büyükbaba^grandmother|büyükanne^grant|bağışlamak^grass|çimen^grateful|minnettar^grave|mezar^gray|gri^great|harika^greatly|büyük ölçüde^green|yeşil^greet|selamlamak^grocery|bakkal^ground|zemin^group|grup^grow|büyümek^growth|büyüme^guard|korumak^guess|tahmin etmek^guest|misafir^guide|rehber^guilty|suçlu^guitar|gitar^gun|silah^guy|adam";
+
+            const COMPACT_VOCAB_DAILY_6 = "habit|alışkanlık^hair|saç^half|yarım^hall|salon^hammer|çekiç^hand|el^handle|ele almak^handsome|yakışıklı^hang|asmak^happen|olmak^happily|mutlulukla^happiness|mutluluk^happy|mutlu^hard|zor^hardly|neredeyse hiç^harm|zarar^harmful|zararlı^hat|şapka^hate|nefret etmek^have|sahip olmak^head|baş^headache|baş ağrısı^health|sağlık^healthy|sağlıklı^hear|duymak^hearing|işitme^heart|kalp^heat|ısı^heaven|cennet^heavily|yoğun şekilde^heavy|ağır^heel|topuk^height|yükseklik^hell|cehennem^hello|merhaba^help|yardım etmek^helpful|yardımsever^hence|bu nedenle^here|burada^hero|kahraman^hesitate|tereddüt etmek^hide|saklamak^high|yüksek^highly|son derece^highway|otoyol^hill|tepe^hip|kalça^hire|kiralamak^historic|tarihi^historical|tarihsel^history|tarih^hit|vurmak^hobby|hobi^hold|tutmak^hole|delik^holiday|tatil^hollow|içi boş^holy|kutsal^home|ev^homework|ev ödevi^honest|dürüst^honestly|dürüstçe^honor|onur^hook|kanca^hope|umut^hopeful|umutlu^hopeless|umutsuz^horizon|ufuk^horn|boynuz^horror|korku^horse|at^hospital|hastane^host|ev sahibi^hot|sıcak^hotel|otel^hour|saat^house|ev^household|ev halkı^however|ancak^huge|devasa^human|insan^humor|mizah^hundred|yüz^hungry|aç^hunt|avlamak^hurry|acele etmek^hurt|incitmek^husband|koca^ice|buz^idea|fikir^ideal|ideal^identity|kimlik^if|eğer^ignore|görmezden gelmek^ill|hasta^illegal|yasa dışı^illness|hastalık^illustrate|örneklemek^image|görüntü^imagination|hayal gücü^imagine|hayal etmek^immediate|acil^immediately|hemen^immigrant|göçmen^impatient|sabırsız^polite|kibar^import|ithal etmek^importance|önem^important|önemli^impossible|imkansız^impress|etkilemek^impression|izlenim^impressive|etkileyici^improve|geliştirmek^improvement|gelişme^in|içinde^inch|inç^incident|olay^include|içermek^including|dahil^income|gelir^increase|artmak^increasingly|giderek artan^indeed|gerçekten^independence|bağımsızlık^independent|bağımsız^indicate|göstermek^indirect|dolaylı^individual|birey^indoor|kapalı mekan^industrial|endüstriyel^industry|endüstri^infection|enfeksiyon^influence|etki^inform|bilgilendirmek^informal|resmi olmayan^information|bilgi^ingredient|malzeme^initial|başlangıç^initially|başlangıçta^injure|yaralamak^injury|yaralanma^ink|mürekkep^inner|iç^innocent|masum^insect|böcek^insert|yerleştirmek^inside|içeride^insist|ısrar etmek^inspect|denetlemek^inspire|ilham vermek^install|kurmak^instance|örnek^instead|yerine^institute|enstitü^institution|kurum^instruction|talimat^instrument|enstrüman^insult|hakaret^insurance|sigorta^intelligence|zeka^intelligent|zeki^intend|niyet etmek^intention|niyet^interest|ilgi^interested|ilgili^interesting|ilginç^internal|dahili^international|uluslararası^interpret|yorumlamak^interrupt|sözünü kesmek^interval|aralık^interview|mülakat^into|içine^introduce|tanıtmak^introduction|giriş^invent|icat etmek^invention|icat^invest|yatırım yapmak^investigate|araştırmak^investigation|soruşturma^investment|yatırım^invitation|davetiye^invite|davet etmek^involve|içermek^iron|demir^island|ada^issue|konu^item|öğe^itself|kendisi^jacket|ceket^jam|reçel^jar|kavanoz^jaw|çene^jealous|kıskanç^jeans|kot pantolon^jewelry|mücevher^job|iş^join|katılmak^joint|ortak^joke|şaka^journal|dergi^journalist|gazeteci^journey|yolculuk^joy|sevinç^judge|yargıç^judgment|yargı^juice|meyve suyu^jump|zıplamak^junior|genç^just|sadece^justice|adalet^justify|haklı çıkarmak";
+
+            const COMPACT_VOCAB_DAILY_7 = "keen|hevesli^keep|tutmak^key|anahtar^kick|tekmelemek^kid|çocuk^kill|öldürmek^kind|nazik^king|kral^kiss|öpmek^kitchen|mutfak^knee|diz^knife|bıçak^knock|kapıyı çalmak^knot|düğüm^know|bilmek^knowledge|bilgi^label|etiket^laboratory|laboratuvar^labor|emek^lack|eksiklik^ladder|merdiven^lady|hanımefendi^lake|göl^lamp|lamba^land|kara^landscape|manzara^lane|şerit^language|dil^large|büyük^largely|büyük ölçüde^last|son^late|geç^lately|son zamanlarda^later|daha sonra^latest|en son^laugh|gülmek^laughter|kahkaha^launch|başlatmak^law|hukuk^lawyer|avukat^lay|sermek^layer|katman^lazy|tembel^lead|liderlik etmek^leader|lider^leadership|liderlik^leaf|yaprak^lean|eğilmek^learn|öğrenmek^least|en az^leather|deri^leave|ayrılmak^lecture|ders^left|sol^leg|bacak^legal|yasal^leisure|boş zaman^lemon|limon^lend|ödünç vermek^length|uzunluk^less|daha az^lesson|ders^let|izin vermek^letter|mektup^level|seviye^library|kütüphane^license|lisans^lid|kapak^lie|yalan söylemek^life|hayat^lift|kaldırmak^light|ışık^like|beğenmek^likely|muhtemel^limit|sınır^limited|sınırlı^line|çizgi^link|bağlantı^lion|aslan^lip|dudak^liquid|sıvı^list|liste^listen|dinlemek^literature|edebiyat^little|küçük^live|yaşamak^lively|canlı^living|yaşam^load|yük^loan|kredi^local|yerel^locate|yerini belirlemek^location|konum^lock|kilit^log|kütük^logical|mantıklı^lonely|yalnız^long|uzun^look|bakmak^loose|gevşek^lord|lord^lorry|kamyon^lose|kaybetmek^loss|kayıp^lost|kayıp^lot|çok^loud|yüksek sesli^loudly|yüksek sesle^love|sevmek^lovely|sevimli^lover|aşık^low|düşük^lower|daha düşük^loyal|sadık^luck|şans^lucky|şanslı^luggage|bagaj^lump|yumru^lunch|öğle yemeği^lung|akciğer^machine|makine^mad|deli^magazine|dergi^magic|sihir^mail|posta^main|ana^mainly|başlıca^maintain|sürdürmek^major|büyük^majority|çoğunluk^make|yapmak^male|erkek^mall|alışveriş merkezi^man|adam^manage|yönetmek^management|yönetim^manager|yönetici^manner|tarz^manufacture|üretmek^many|birçok^map|harita^march|yürüyüş^mark|işaret^market|pazar^marketing|pazarlama^marriage|evlilik^married|evli^marry|evlenmek^mask|maske^mass|kütle^massive|devasa^master|usta^match|eşleşmek^mate|arkadaş^material|malzeme^mathematics|matematik^matter|mesele^maximum|maksimum^may|olabilir^maybe|belki^mayor|belediye başkanı^meal|öğün^mean|anlamına gelmek^meaning|anlam^means|araç^meanwhile|bu arada^measure|ölçmek^measurement|ölçüm^meat|et^media|medya^medical|tıbbi^medicine|ilaç^medium|orta^meet|buluşmak^meeting|toplantı^melt|erimek^member|üye^membership|üyelik^memory|hafıza^mental|zihinsel^mention|bahsetmek^menu|menü^mere|sadece^merely|yalnızca^mess|dağınıklık^message|mesaj^metal|metal^method|yöntem^meter|metre^middle|orta^midnight|gece yarısı^might|olabilir^mild|ılımlı^mile|mil^military|askeri^milk|süt^mill|değirmen^million|milyon^mind|zihin^mine|benimki^mineral|mineral^minimum|minimum^minister|bakan^ministry|bakanlık^minor|küçük^minority|azınlık^minute|dakika^mirror|ayna^miss|özlemek^missing|kayıp^mission|görev^mistake|hata^mix|karıştırmak^mixed|karışık^mixture|karışım^mobile|mobil^model|model^modern|modern^moment|an^money|para^monitor|izlemek^monkey|maymun^month|ay^mood|ruh hali^moon|ay^moral|ahlaki^more|daha fazla^moreover|üstelik^morning|sabah^most|en çok^mostly|çoğunlukla^mother|anne^motion|hareket^motor|motor^mountain|dağ^mouse|fare^mouth|ağız^move|hareket etmek^movement|hareket^movie|film^much|çok^mud|çamur^multiple|çoklu^multiply|çarpmak^murder|cinayet^muscle|kas^museum|müze^music|müzik^musical|müzikal^musician|müzisyen^must|zorunda^myself|kendim^mysterious|gizemli^mystery|gizem";
+
+            const COMPACT_VOCAB_DAILY_8 = "nail|tırnak^naked|çıplak^name|isim^narrow|dar^nation|ulus^national|ulusal^native|yerli^natural|doğal^naturally|doğal olarak^nature|doğa^near|yakın^nearby|yakında^nearly|neredeyse^neat|düzenli^necessarily|mutlaka^necessary|gerekli^neck|boyun^need|ihtiyaç^needle|iğne^negative|olumsuz^neighbor|komşu^neighborhood|mahalle^neither|hiçbiri^nephew|erkek yeğen^nerve|sinir^nervous|gergin^nest|yuva^net|ağ^never|asla^nevertheless|yine de^new|yeni^newly|yeni^news|haber^newspaper|gazete^next|sonraki^nice|hoş^nicely|hoş bir şekilde^niece|kız yeğen^night|gece^no|hayır^nobody|hiç kimse^noise|gürültü^noisy|gürültülü^none|hiçbiri^nonsense|saçmalık^noon|öğle^nor|ne de^normal|normal^normally|normalde^north|kuzey^northern|kuzey^nose|burun^not|değil^note|not^nothing|hiçbir şey^notice|fark etmek^novel|roman^now|şimdi^nowadays|bugünlerde^nowhere|hiçbir yer^nuclear|nükleer^number|sayı^numerous|sayısız^nurse|hemşire^nut|fındık^obey|itaat etmek^object|nesne^objective|amaç^observation|gözlem^observe|gözlemlemek^obtain|elde etmek^obvious|açık^obviously|açıkça^occasion|fırsat^occasionally|ara sıra^occupy|işgal etmek^occur|meydana gelmek^ocean|okyanus^odd|garip^of|nın^off|kapalı^offend|gücendirmek^offense|suç^offer|teklif^office|ofis^officer|memur^official|resmi^often|sık sık^oil|yağ^okay|tamam^old|eski^olive|zeytin^on|üzerinde^once|bir kez^one|bir^onion|soğan^online|çevrimiçi^only|sadece^onto|üzerine^open|açık^opening|açılış^openly|açıkça^operate|çalıştırmak^operation|operasyon^opinion|fikir^opponent|rakip^opportunity|fırsat^oppose|karşı çıkmak^opposite|zıt^opposition|muhalefet^option|seçenek^orange|portakal^order|sipariş^ordinary|sıradan^organ|organ^organization|organizasyon^organize|düzenlemek^origin|köken^original|orijinal^originally|başlangıçta^other|diğer^otherwise|aksi takdirde^ought|gerekir^ourselves|kendimiz^out|dışarı^outcome|sonuç^outdoor|açık hava^outer|dış^outline|taslak^outside|dışarıda^oven|fırın^over|üzerinde^overall|genel^overcome|üstesinden gelmek^overseas|denizaşırı^owe|borçlu olmak^own|kendi^owner|sahip^pace|tempo^pack|paketlemek^package|paket^page|sayfa^pain|ağrı^painful|acılı^paint|boya^painter|ressam^painting|tablo^pair|çift^palace|saray^pale|solgun^pan|tava^panel|panel^panic|panik^pants|pantolon^paper|kağıt^paragraph|paragraf^parallel|paralel^parent|ebeveyn^park|park^parliament|parlamento^part|parça^particular|belirli^particularly|özellikle^partly|kısmen^partner|ortak^partnership|ortaklık^party|parti^pass|geçmek^passage|geçit^passenger|yolcu^passion|tutku^passport|pasaport^past|geçmiş^path|yol^patience|sabır^patient|sabırlı^pattern|desen^pause|duraklamak^pay|ödemek^payment|ödeme^peace|barış^peaceful|huzurlu^peak|zirve^pen|tükenmez kalem^penalty|ceza^pencil|kurşun kalem^people|insanlar^pepper|biber^per|başına^percent|yüzde^percentage|yüzde^perfect|mükemmel^perfectly|mükemmel şekilde^perform|sahnelemek^performance|performans^perhaps|belki^period|dönem^permanent|kalıcı^permission|izin^permit|izin vermek^person|kişi^personal|kişisel^personality|kişilik^personally|şahsen^persuade|ikna etmek^pet|evcil hayvan^phase|aşama^philosophy|felsefe^phone|telefon^photo|fotoğraf^photograph|fotoğraf^photographer|fotoğrafçı^phrase|ifade^physical|fiziksel^physically|fiziksel olarak^physics|fizik^piano|piyano^pick|seçmek^picture|resim^piece|parça^pig|domuz^pile|yığın^pill|hap^pilot|pilot^pin|iğne^pink|pembe^pipe|boru^pitch|saha^pity|acıma^place|yer^plain|sade^plan|plan^plane|uçak^planet|gezegen^plant|bitki^plastic|plastik^plate|tabak^platform|platform^play|oynamak^player|oyuncu^pleasant|hoş^please|lütfen^pleased|memnun^pleasure|zevk^plenty|bolluk^plot|komplo^plus|artı^pocket|cep^poem|şiir^poet|şair^poetry|şiir^point|nokta^pointed|sivri^poison|zehir^poisonous|zehirli^pole|direk^police|polis^policy|politika^polish|parlatmak^political|siyasi^politician|politikacı^politics|siyaset^pollution|kirlilik^pool|havuz^poor|fakir^pop|popüler^popular|popüler^popularity|popülerlik^population|nüfus^port|liman^portrait|portre^pose|poz^position|konum^positive|olumlu^possess|sahip olmak^possession|mülkiyet^possibility|olasılık^possible|mümkün^possibly|muhtemelen^post|posta^pot|tencere^potato|patates^potential|potansiyel^pound|sterlin^pour|dökmek^poverty|yoksulluk^powder|toz^power|güç^powerful|güçlü^practical|pratik^practice|pratik^praise|övmek^pray|dua etmek^prayer|dua^predict|tahmin etmek^prefer|tercih etmek^pregnant|hamile^preparation|hazırlık^prepare|hazırlamak^prepared|hazır^presence|varlık^present|mevcut^presentation|sunum^preserve|korumak^president|başkan^press|basın^pressure|baskı^pretend|gibi davranmak^pretty|sevimli^prevent|önlemek^previous|önceki^previously|önceden^price|fiyat^pride|gurur^priest|rahip^primary|birincil^prime|ana^prince|prens^princess|prenses^principle|ilke^print|yazdırmak^printer|yazıcı^prior|önceki^priority|öncelik^prison|hapishane^prisoner|mahkum^private|özel^prize|ödül^probably|muhtemelen^problem|sorun^procedure|prosedür^proceed|ilerlemek^process|süreç^produce|üretmek^producer|üretici^product|ürün^production|üretim^profession|meslek^professional|profesyonel^professor|profesör^profile|profil^profit|kar^program|program^progress|ilerleme^project|proje^promise|söz^promote|terfi ettirmek^promotion|terfi^prompt|hızlı^proof|kanıt^proper|uygun^properly|düzgün şekilde^property|mülk^proportion|oran^proposal|teklif^propose|önermek^prospect|olasılık^protect|korumak^protection|koruma^protest|protesto^proud|gururlu^prove|kanıtlamak^provide|sağlamak^provided|sağlanmış^pub|birahane^public|halk^publication|yayın^publicity|tanıtım^publish|yayınlamak^pull|çekmek^punch|yumruk^punish|cezalandırmak^punishment|ceza^pupil|öğrenci^purchase|satın alma^pure|saf^purple|mor^purpose|amaç^pursue|takip etmek^push|itmek^put|koymak";
+
+            const COMPACT_VOCAB_DAILY_9 = "qualification|nitelik^qualify|nitelik kazanmak^quality|kalite^quantity|miktar^quarter|çeyrek^queen|kraliçe^question|soru^quick|hızlı^quickly|hızlıca^quiet|sessiz^quietly|sessizce^quit|bırakmak^quite|oldukça^quote|alıntı^race|yarış^racial|ırksal^radio|radyo^rail|ray^railway|demiryolu^rain|yağmur^raise|yükseltmek^range|aralık^rank|rütbe^rapid|hızlı^rapidly|hızla^rare|nadir^rarely|nadiren^rate|oran^rather|oldukça^raw|çiğ^reach|ulaşmak^react|tepki vermek^reaction|tepki^read|okumak^reader|okuyucu^reading|okuma^ready|hazır^real|gerçek^realistic|gerçekçi^reality|gerçeklik^realize|fark etmek^really|gerçekten^reason|sebep^reasonable|makul^recall|hatırlamak^receipt|makbuz^receive|almak^recent|son^recently|son zamanlarda^reception|resepsiyon^recipe|tarif^recognize|tanımak^recommend|tavsiye etmek^recommendation|tavsiye^record|kayıt^recover|iyileşmek^red|kırmızı^reduce|azaltmak^reduction|azalma^refer|bahsetmek^reference|referans^reflect|yansıtmak^reform|reform^refuse|reddetmek^regard|saygı^regarding|ile ilgili^region|bölge^regional|bölgesel^register|kayıt olmak^regret|pişman olmak^regular|düzenli^regularly|düzenli olarak^regulation|düzenleme^reject|reddetmek^relate|ilişkilendirmek^related|ilgili^relation|ilişki^relationship|ilişki^relative|akraba^relatively|nispeten^relax|rahatlamak^relaxed|rahatlamış^release|serbest bırakmak^relevant|alakalı^relief|rahatlama^religion|din^religious|dini^rely|güvenmek^remain|kalmak^remaining|kalan^remark|yorum^remarkable|olağanüstü^remember|hatırlamak^remind|hatırlatmak^remote|uzak^remove|kaldırmak^rent|kira^repair|tamir etmek^repeat|tekrarlamak^repeated|tekrarlanan^replace|değiştirmek^reply|yanıt^report|rapor^reporter|muhabir^represent|temsil etmek^representative|temsilci^reputation|itibar^request|istek^require|gerektirmek^requirement|gereksinim^rescue|kurtarmak^research|araştırma^reservation|rezervasyon^reserve|ayırmak^resident|sakin^resist|direnmek^resolve|çözmek^resort|tatil yeri^resource|kaynak^respect|saygı^respond|yanıtlamak^response|yanıt^responsibility|sorumluluk^responsible|sorumlu^rest|dinlenmek^restaurant|restoran^restore|yenilemek^restrict|kısıtlamak^restriction|kısıtlama^result|sonuç^retain|korumak^retire|emekli olmak^retired|emekli^return|geri dönmek^reveal|ortaya çıkarmak^review|inceleme^revise|gözden geçirmek^revolution|devrim^reward|ödül^rhythm|ritim^rice|pirinç^rich|zengin^rid|kurtulmak^ride|binmek^rider|binici^ridiculous|gülünç^right|doğru^ring|yüzük^rise|yükselmek^risk|risk^river|nehir^road|yol^rob|soymak^rock|kaya^role|rol^roll|yuvarlanmak^romantic|romantik^roof|çatı^room|oda^root|kök^rope|ip^rose|gül^rough|pürüzlü^roughly|kabaca^round|yuvarlak^route|rota^routine|rutin^row|sıra^royal|kraliyet^rub|ovmak^rubber|kauçuk^rubbish|çöp^rude|kaba^ruin|mahvetmek^rule|kural^ruler|cetvel^rumor|söylenti^run|koşmak^runner|koşucu^running|koşu^rural|kırsal^rush|acele etmek^sad|üzgün^sadly|maalesef^safe|güvenli^safely|güvenle^safety|güvenlik^sail|yelken açmak^sailor|denizci^salad|salata^salary|maaş^sale|satış^salt|tuz^same|aynı^sample|örnek^sand|kum^sandwich|sandviç^satellite|uydu^satisfied|memnun^satisfy|tatmin etmek^sauce|sos^save|kurtarmak^saving|tasarruf^say|söylemek^scale|ölçek^scare|korkutmak^scared|korkmuş^scary|korkutucu^scene|sahne^schedule|program^scheme|plan^school|okul^science|bilim^scientific|bilimsel^scientist|bilim insanı^score|skor^scratch|çizmek^scream|çığlık atmak^screen|ekran^screw|vida^sea|deniz^seal|mühür^search|aramak^season|mevsim^seat|koltuk^second|ikinci^secondary|ikincil^secondly|ikinci olarak^secret|sır^secretary|sekreter^section|bölüm^sector|sektör^secure|güvenli^security|güvenlik^see|görmek^seed|tohum^seek|aramak^seem|görünmek^select|seçmek^selection|seçim^self|benlik^sell|satmak^senate|senato^send|göndermek^senior|kıdemli^sense|duyu^sensible|mantıklı^sensitive|hassas^sentence|cümle^separate|ayrı^separated|ayrılmış^separately|ayrı ayrı^series|seri^serious|ciddi^seriously|ciddi şekilde^servant|hizmetçi^serve|hizmet etmek^service|hizmet^session|oturum^set|ayarlamak^setting|ortam^settle|yerleşmek^several|birkaç^severe|şiddetli^sew|dikmek^shade|gölge^shadow|gölge^shake|sallamak^shall|ecek^shallow|sığ^shame|utanç^shape|şekil^share|paylaşmak^sharp|keskin^sharply|keskin şekilde^shave|tıraş olmak^sheep|koyun^sheet|çarşaf^shelf|raf^shell|kabuk^shelter|barınak^shift|vardiya^shine|parlamak^shiny|parlak^ship|gemi^shirt|gömlek^shock|şok^shocked|şok olmuş^shocking|şok edici^shoe|ayakkabı^shoot|ateş etmek^shop|dükkan^shopping|alışveriş^short|kısa^shortly|kısa süre sonra^shot|atış^should|meli^shoulder|omuz^shout|bağırmak^show|göstermek^shower|duş^shut|kapatmak^shy|utangaç^sick|hasta^side|yan^sight|görüş^sign|işaret^signal|sinyal^signature|imza^significant|önemli^significantly|önemli ölçüde^silence|sessizlik^silent|sessiz^silk|ipek^silly|aptalca^silver|gümüş^similar|benzer^similarly|benzer şekilde^simple|basit^simply|basitçe^since|den beri^sincere|samimi^sing|şarkı söylemek^singer|şarkıcı^singing|şarkı söyleme^single|tek^sink|lavabo^sir|bay^sister|kız kardeş^sit|oturmak^site|alan^situation|durum^size|boyut^skill|beceri^skilled|yetenekli^skin|cilt^skirt|etek^sky|gökyüzü^sleep|uyumak^slice|dilim^slide|kaymak^slight|hafif^slightly|hafifçe^slip|kaymak^slope|eğim^slow|yavaş^slowly|yavaşça^small|küçük^smart|akıllı^smell|koku^smile|gülümsemek^smoke|duman^smoking|sigara içme^smooth|pürüzsüz^snake|yılan^snow|kar^so|bu yüzden^soap|sabun^social|sosyal^society|toplum^sock|çorap^soft|yumuşak^softly|yumuşakça^soil|toprak^soldier|asker^solid|katı^solution|çözüm^solve|çözmek^some|bazı^somebody|birisi^somehow|bir şekilde^someone|birisi^something|bir şey^sometimes|bazen^somewhat|biraz^somewhere|bir yer^son|oğul^song|şarkı^soon|yakında^sore|ağrılı^sorry|üzgün^sort|çeşit^soul|ruh^sound|ses^soup|çorba^source|kaynak^south|güney^southern|güney^space|uzay^spare|yedek^speak|konuşmak^speaker|konuşmacı^special|özel^specialist|uzman^specific|belirli^specifically|özellikle^speech|konuşma^speed|hız^spell|hecelemek^spelling|yazım^spend|harcamak^spice|baharat^spicy|baharatlı^spider|örümcek^spill|dökmek^spin|dönmek^spirit|ruh^spiritual|manevi^split|bölmek^spoil|bozmak^spoon|kaşık^sport|spor^spot|nokta^spread|yayılmak^spring|ilkbahar^square|kare^squeeze|sıkmak^stable|istikrarlı^staff|personel^stage|sahne^stair|merdiven^stamp|pul^stand|ayakta durmak^standard|standart^star|yıldız^stare|dik dik bakmak^start|başlamak^state|durum^statement|ifade^station|istasyon^statue|heykel^status|durum^stay|kalmak^steady|sabit^steal|çalmak^steam|buhar^steel|çelik^steep|dik^step|adım^stick|yapıştırmak^sticky|yapışkan^stiff|sert^still|hala^sting|sokmak^stir|karıştırmak^stock|stok^stomach|mide^stone|taş^stop|durmak^store|mağaza^storm|fırtına^story|hikaye^straight|düz^strange|garip^stranger|yabancı^strategy|strateji^stream|akarsu^street|sokak^strength|güç^stress|stres^stressed|stresli^stretch|esnetmek^strict|katı^strike|grev^string|ip^strip|şerit^stripe|çizgi^strong|güçlü^strongly|güçlü şekilde^structure|yapı^struggle|mücadele^student|öğrenci^studio|stüdyo^study|çalışmak^stuff|şeyler^stupid|aptal^style|tarz^subject|konu^submit|sunmak^substance|madde^succeed|başarmak^success|başarı^successful|başarılı^successfully|başarıyla^such|böyle^sudden|ani^suddenly|aniden^suffer|acı çekmek^sugar|şeker^suggest|önermek^suggestion|öneri^suit|takım elbise^suitable|uygun^sum|toplam^summary|özet^summer|yaz^sun|güneş^sunday|pazar^super|süper^supply|tedarik^support|destek^suppose|sanmak^sure|emin^surely|kesinlikle^surface|yüzey^surgery|ameliyat^surprise|sürpriz^surprised|şaşırmış^surprising|şaşırtıcı^surround|çevrelemek^surrounding|çevreleyen^survey|anket^survive|hayatta kalmak^suspect|şüphelenmek^swallow|yutmak^swear|yemin etmek^sweat|ter^sweater|kazak^sweep|süpürmek^sweet|tatlı^swim|yüzmek^swimming|yüzme^swing|sallanmak^switch|anahtar^symbol|sembol^sympathy|sempati^system|sistem";
+
+            const COMPACT_VOCAB_BUSINESS = "allocate|tahsis etmek^amendment|değişiklik^annual|yıllık^appraisal|değerlendirme^arbitration|tahkim^asset|varlık^audit|denetim^authorization|yetkilendirme^bankruptcy|iflas^benchmark|kıyaslama^beneficiary|hak sahibi^bilateral|ikili^boardroom|toplantı odası^bonus|ikramiye^bookkeeping|muhasebe^brand|marka^breakthrough|atılım^briefing|bilgilendirme^broker|aracı^budget|bütçe^bureaucracy|bürokrasi^capital|sermaye^chairman|yönetim kurulu başkanı^clause|madde^collateral|teminat^commerce|ticaret^commercial|ticari^commission|komisyon^commodity|emtia^compensation|tazminat^competitor|rakip^compliance|uyumluluk^compromise|uzlaşma^concession|imtiyaz^confidential|gizli^conglomerate|holding^consensus|fikir birliği^consolidate|birleştirmek^consultant|danışman^consumer|tüketici^contractor|yüklenici^corporate|kurumsal^corporation|şirket^correspondence|yazışma^cost|maliyet^credential|yetki belgesi^creditor|alacaklı^criteria|kriterler^currency|para birimi^curriculum|müfredat^customs|gümrük^deadline|son teslim tarihi^debtor|borçlu^deficit|açık^delegate|devretmek^demand|talep^demographic|demografik^depreciation|amortisman^deregulation|kuralsızlaştırma^directorate|müdürlük^disclosure|açıklama^discrepancy|tutarsızlık^dispute|anlaşmazlık^dividend|temettü^downsizing|küçülme^earnings|kazançlar^economical|ekonomik^efficiency|verimlilik^endorse|onaylamak^enterprise|girişim^entrepreneur|girişimci^equity|öz sermaye^escalation|tırmanış^evaluation|değerlendirme^executive|yönetici^exemption|muafiyet^expenditure|harcama^expertise|uzmanlık^export|ihracat^facility|tesis^feasibility|yapılabilirlik^fiduciary|emanetçi^fiscal|mali^fluctuation|dalgalanma^forecast|tahmin^franchise|bayilik^fraud|dolandırıcılık^freight|nakliye^fundamental|temel^funding|finansman^globalization|küreselleşme^goodwill|itibar^governance|yönetişim^gross|brüt^guarantee|garanti^guidelines|yönergeler^headquarters|genel merkez^hierarchy|hiyerarşi^hypothesis|hipotez^incentive|teşvik^incorporate|bünyesine katmak^increment|artış^indemnity|tazminat^index|endeks^inflation|enflasyon^infrastructure|altyapı^initiative|girişim^innovation|yenilik^insolvency|ödeme aczi^inspection|denetim^installment|taksit^intellectual|fikri^interest|faiz^interim|geçici^inventory|envanter^invoice|fatura^jurisdiction|yargı yetkisi^keynote|ana tema^lease|kira sözleşmesi^ledger|büyük defter^legislation|mevzuat^liability|yükümlülük^liquidation|tasfiye^logistics|lojistik^lucrative|karlı^macroeconomics|makroekonomi^mandate|yetki^margin|kar marjı^mediation|arabuluculuk^memorandum|muhtıra^merchandise|ticari mal^merger|birleşme^methodology|metodoloji^milestone|kilometre taşı^monopoly|tekel^mortgage|ipotek^negotiate|müzakere etmek^net|net^niche|niş^nomination|aday gösterme^notary|noter^obligation|zorunluluk^outsource|dış kaynak kullanmak^overhead|genel gider^oversee|denetlemek^partnership|ortaklık^patent|patent^payroll|maaş bordrosu^penalty|ceza^pension|emekli maaşı^percentile|yüzdelik dilim^personnel|personel^petition|dilekçe^phenomenon|olgu^plagiarism|intihal^portfolio|portföy^precedent|emsal^preliminary|ön^premium|prim^prerequisite|ön koşul^procurement|tedarik^productivity|verimlilik^profitability|karlılık^projection|projeksiyon^promissory|emre muharrer^proprietary|tescilli^prospectus|izahname^protocol|protokol^provision|hüküm^proxy|vekil^publicity|tanıtım^quarterly|üç aylık^quorum|yeter sayı^quota|kota^ratify|onaylamak^ratio|oran^rebate|iade^recession|durgunluk^reconciliation|mutabakat^recruitment|işe alım^redundancy|işten çıkarma^referral|yönlendirme^reimbursement|geri ödeme^remittance|havale^renewal|yenileme^reorganization|yeniden yapılanma^requisition|talep formu^resolution|karar^restructuring|yeniden yapılandırma^retail|perakende^retention|elde tutma^revenue|gelir^royalty|telif ücreti^sanction|yaptırım^scarcity|kıtlık^seminar|seminer^shareholder|hissedar^shipment|sevkiyat^shortage|kıtlık^solicitor|avukat^solvency|ödeme gücü^sovereign|egemen^specification|şartname^speculation|spekülasyon^sponsor|sponsor^stakeholder|paydaş^statistic|istatistik^stipulation|koşul^stockholder|hissedar^subordinate|ast^subsidiary|bağlı ortaklık^subsidy|sübvansiyon^summit|zirve^supervision|gözetim^surplus|fazlalık^sustainability|sürdürülebilirlik^syllabus|ders programı^symposium|sempozyum^syndicate|sendika^synergy|sinerji^tariff|gümrük vergisi^taxation|vergilendirme^tenure|görev süresi^termination|fesih^testimonial|referans mektubu^thesis|tez^threshold|eşik^trademark|ticari marka^transaction|işlem^transcript|not dökümü^transparency|şeffaflık^treasury|hazine^treaty|antlaşma^turnover|ciro^underwrite|sigortalamak^union|sendika^valuation|değerleme^venture|girişim^verdict|karar^verification|doğrulama^viability|uygulanabilirlik^voucher|fiş^warranty|garanti^wholesale|toptan satış^workforce|iş gücü^workshop|atölye^yield|getiri";
+
+            const COMPACT_VOCAB_TECH = "abstraction|soyutlama^algorithm|algoritma^allocate|bellek ayırmak^analytics|analitik^annotation|ek açıklama^api|uygulama arayüzü^applet|küçük uygulama^application|uygulama^architecture|mimari^argument|argüman^array|dizi^artifact|yapı ürünü^assembly|makine dili^asynchronous|eşzamansız^attribute|nitelik^authentication|kimlik doğrulama^authorization|yetkilendirme^automation|otomasyon^avatar|avatar^backend|arka uç^backbone|omurga^backup|yedekleme^bandwidth|bant genişliği^benchmark|performans testi^binary|ikili sistem^biometric|biyometrik^bit|bit^bitmap|bit eşlem^blockchain|blok zinciri^boolean|mantıksal^boot|önyükleme^bottleneck|darboğaz^branch|dal^breakpoint|kesme noktası^browser|tarayıcı^buffer|tampon bellek^bug|yazılım hatası^build|derleme^byte|bayt^cache|önbellek^callback|geri çağırım^captcha|doğrulama kodu^certificate|sertifika^charset|karakter kümesi^checksum|sağlama toplamı^cipher|şifre^circuit|devre^class|sınıf^client|istemci^clipboard|pano^cloud|bulut^cluster|küme^codec|kod çözücü^coding|kodlama^collision|çakışma^command|komut^commit|değişiklik kaydı^compiler|derleyici^component|bileşen^compression|sıkıştırma^computation|hesaplama^concurrency|eşzamanlılık^configuration|yapılandırma^console|konsol^constant|sabit^constraint|kısıtlama^constructor|yapıcı metot^container|konteyner^cookie|çerez^core|çekirdek^crawler|örümcek yazılım^credentials|kimlik bilgileri^cryptography|kriptografi^cursor|imleç^cybersecurity|siber güvenlik^daemon|arka plan servisi^dashboard|kontrol paneli^database|veritabanı^datagram|veri paketi^dataset|veri kümesi^debugger|hata ayıklayıcı^decimal|ondalık^declaration|bildirim^decompile|kaynak koda dönüştürmek^decryption|şifre çözme^default|varsayılan^defragment|birleştirmek^delegate|temsilci^delimiter|ayraç^dependency|bağımlılık^deployment|yayınlama^deprecated|kullanımdan kalkmış^desktop|masaüstü^developer|geliştirici^devops|geliştirme ve operasyon^diagnostic|tanılama^directory|dizin^disk|disk^distributed|dağıtık^documentation|dokümantasyon^domain|alan adı^dongle|donanım kilidi^download|indirmek^driver|sürücü^dynamic|dinamik^ecosystem|ekosistem^emulator|öykünücü^encapsulation|kapsülleme^encoding|kodlama^encryption|şifreleme^endpoint|uç nokta^engine|motor^entity|varlık^enumeration|numaralandırma^environment|ortam^ethernet|ethernet^exception|istisna^executable|çalıştırılabilir^execution|yürütme^exploit|güvenlik açığı istismarı^export|dışa aktarmak^expression|ifade^extension|uzantı^failover|yedek sisteme geçiş^fallback|geri dönüş^fiber|fiber^field|alan^filesystem|dosya sistemi^filter|filtre^firewall|güvenlik duvarı^firmware|donanım yazılımı^flag|bayrak^float|ondalıklı sayı^flowchart|akış şeması^folder|klasör^font|yazı tipi^footer|alt bilgi^fork|çatallamak^format|biçim^framework|çatı^frontend|ön yüz^function|fonksiyon^gateway|ağ geçidi^gigabyte|gigabayt^git|sürüm kontrol sistemi^graphics|grafik^grid|ızgara^hacker|bilgisayar korsanı^handshaking|el sıkışma^hardcode|sabit kodlamak^hardware|donanım^hash|özet değeri^header|üst bilgi^heap|yığın bellek^heuristic|sezgisel^hexadecimal|onaltılık^hostname|ana bilgisayar adı^hyperlink|köprü^hypervisor|sanal makine yöneticisi^icon|simge^identifier|tanımlayıcı^idle|boşta^immutable|değiştirilemez^implementation|uygulama^import|içe aktarmak^index|dizin^inheritance|kalıtım^initialization|başlatma^injection|enjeksiyon^inline|satır içi^input|girdi^instance|örnek^integer|tam sayı^integration|entegrasyon^interface|arayüz^interpreter|yorumlayıcı^intranet|iç ağ^iteration|yineleme^javascript|javascript^json|veri değişim formatı^kernel|çekirdek^keystroke|tuş vuruşu^keyword|anahtar kelime^kilobyte|kilobayt^latency|gecikme^layer|katman^layout|düzen^legacy|eski sistem^library|kütüphane^lifecycle|yaşam döngüsü^linker|bağlayıcı^linux|linux^literal|sabit değer^localhost|yerel sunucu^localization|yerelleştirme^lock|kilit^login|oturum açma^loop|döngü^mainframe|ana bilgisayar^malware|kötü amaçlı yazılım^markup|işaretleme^matrix|matris^megabyte|megabayt^memory|bellek^merge|birleştirmek^metadata|üst veri^method|yöntem^microservice|mikro servis^middleware|ara katman^migration|geçiş^minification|küçültme^mobile|mobil^modal|açılır pencere^modem|modem^module|modül^monitor|monitör^motherboard|anakart^mount|bağlamak^multithreading|çoklu iş parçacığı^mutex|karşılıklı dışlama^namespace|ad alanı^navigation|gezinme^network|ağ^node|düğüm^null|boş değer^object|nesne^offline|çevrimdışı^offset|kaydırma^online|çevrimiçi^opcode|işlem kodu^opensource|açık kaynak^operand|işlenen^operator|operatör^optimization|optimizasyon^output|çıktı^overflow|taşma^overload|aşırı yükleme^override|geçersiz kılma^packet|paket^pagination|sayfalama^parameter|parametre^parser|ayrıştırıcı^partition|bölüm^password|parola^patch|yama^payload|veri yükü^peripheral|çevre birimi^permission|izin^persistence|kalıcılık^phishing|oltalama^pipeline|boru hattı^pixel|piksel^placeholder|yer tutucu^platform|platform^plugin|eklenti^pointer|işaretçi^polymorphism|çok biçimlilik^port|bağlantı noktası^portal|portal^precision|hassasiyet^primary|birincil^primitive|ilkel tip^privacy|gizlilik^procedure|prosedür^processor|işlemci^production|canlı ortam^profiler|performans izleyici^programming|programlama^prompt|komut istemi^protocol|protokol^prototype|prototip^proxy|vekil sunucu^pseudocode|sözde kod^query|sorgu^queue|kuyruk^ransomware|fidye yazılımı^reboot|yeniden başlatmak^recursion|özyineleme^redirect|yönlendirme^refactoring|kod iyileştirme^registry|kayıt defteri^regression|gerileme^relational|ilişkisel^release|sürüm^rendering|görüntü işleme^repository|depo^request|istek^resolution|çözünürlük^responsive|duyarlı^restore|geri yüklemek^runtime|çalışma zamanı^sandbox|korumalı alan^scalability|ölçeklenebilirlik^scanner|tarayıcı^schema|şema^script|betik^scroll|kaydırmak^sdk|yazılım geliştirme kiti^search|arama^sector|sektör^security|güvenlik^seed|çekirdek veri^segment|bölüm^selector|seçici^semaphore|semafor^sensor|sensör^serialization|serileştirme^server|sunucu^session|oturum^shader|gölgelendirici^shell|kabuk^shortcut|kısayol^sidebar|kenar çubuğu^simulation|simülasyon^singleton|tekil nesne^snippet|kod parçacığı^socket|soket^software|yazılım^sorting|sıralama^source|kaynak^spam|istenmeyen ileti^sprint|koşu dönemi^spyware|casus yazılım^sql|veritabanı sorgu dili^stack|yığın^staging|hazırlık ortamı^standalone|bağımsız^state|durum^static|statik^storage|depolama^stream|akış^string|metin dizisi^struct|yapı^subnet|alt ağ^substring|alt dize^superuser|süper kullanıcı^syntax|sözdizimi^sysadmin|sistem yöneticisi^tablet|tablet^tag|etiket^template|şablon^terabyte|terabayt^terminal|terminal^testing|test etme^thread|iş parçacığı^throughput|işlem hacmi^thumbnail|küçük resim^timeout|zaman aşımı^timestamp|zaman damgası^toggle|geçiş anahtarı^token|jeton^toolbar|araç çubuğu^tooltip|ipucu baloncuğu^topology|topoloji^traffic|trafik^transceiver|alıcı verici^transpiler|kod dönüştürücü^trigger|tetikleyici^trojan|truva atı^truncate|kırpmak^tuple|demet^typecast|tür dönüşümü^unicode|evrensel kod^uninstall|kaldırmak^uptime|çalışma süresi^url|web adresi^usability|kullanılabilirlik^username|kullanıcı adı^utility|yardımcı program^validation|doğrulama^variable|değişken^vector|vektör^version|sürüm^virtualization|sanallaştırma^virus|virüs^webhook|web kancası^websocket|web soketi^widget|bileşen^wildcard|joker karakter^wireless|kablosuz^wizard|kurulum sihirbazı^wrapper|sarmalayıcı^xml|işaretleme dili^zip|sıkıştırılmış dosya";
+
+            function parseCompactPairs(rawStr, cat) {
+                return rawStr.split("^").map(function (entry) {
+                    const parts = entry.split("|");
+                    return {
+                        cat: cat,
+                        en: (parts[0] || "").trim(),
+                        tr: (parts[1] || "").trim()
+                    };
+                }).filter(function (item) {
+                    return item.en.length > 0 && item.tr.length > 0;
+                });
+            }
+
+            // Benzersizleştirme ile 2.150+ kelime havuzunu oluştur
+            const RAW_ALL_WORDS = [].concat(
+                parseCompactPairs(COMPACT_VOCAB_DAILY_1, "daily"),
+                parseCompactPairs(COMPACT_VOCAB_DAILY_2, "daily"),
+                parseCompactPairs(COMPACT_VOCAB_DAILY_3, "daily"),
+                parseCompactPairs(COMPACT_VOCAB_DAILY_4, "daily"),
+                parseCompactPairs(COMPACT_VOCAB_DAILY_5, "daily"),
+                parseCompactPairs(COMPACT_VOCAB_DAILY_6, "daily"),
+                parseCompactPairs(COMPACT_VOCAB_DAILY_7, "daily"),
+                parseCompactPairs(COMPACT_VOCAB_DAILY_8, "daily"),
+                parseCompactPairs(COMPACT_VOCAB_DAILY_9, "daily"),
+                parseCompactPairs(COMPACT_VOCAB_BUSINESS, "business"),
+                parseCompactPairs(COMPACT_VOCAB_TECH, "tech")
+            );
+
+            const seenWordKeys = new Set();
+            const WORD_POOL = [];
+            RAW_ALL_WORDS.forEach(function (item) {
+                const key = item.en.toLowerCase();
+                if (!seenWordKeys.has(key)) {
+                    seenWordKeys.add(key);
+                    WORD_POOL.push(item);
+                }
+            });
+
+            // Seviye 1: Günlük hayatta en sık kullanılan temel kelimeler (ilk 180 çekirdek kelime)
+            const LEVEL1_CORE_POOL = WORD_POOL.filter(function (item) {
+                return item.cat === "daily";
+            }).slice(0, 180);
+
+            // Genişletilmiş 105+ Pratik Cümle Havuzu
+            const SENTENCE_POOL = [
+                // Günlük Hayat (Daily) - 45 Cümle
+                { cat: "daily", en: "Consistency is the most important key to mastering any new language.", tr: "İstikrar herhangi bir yeni dilde ustalaşmanın en önemli anahtarıdır." },
+                { cat: "daily", en: "Typing without looking at the keyboard improves both speed and accuracy.", tr: "Klavyeye bakmadan yazmak hem hızı hem de doğruluğu artırır." },
+                { cat: "daily", en: "Small daily improvements over time lead to stunning long term results.", tr: "Zaman içindeki küçük günlük gelişmeler çarpıcı uzun vadeli sonuçlara yol açar." },
+                { cat: "daily", en: "Reading books in English expands your vocabulary naturally every single day.", tr: "İngilizce kitap okumak kelime dağarcığınızı her gün doğal olarak genişletir." },
+                { cat: "daily", en: "Good habits formed at youth make all the difference in adult life.", tr: "Gençlikte edinilen iyi alışkanlıklar yetişkinlik hayatında tüm farkı yaratır." },
+                { cat: "daily", en: "Every expert was once a beginner who refused to give up on practice.", tr: "Her uzman bir zamanlar pratik yapmaktan vazgeçmeyi reddeden bir acemiydi." },
+                { cat: "daily", en: "Learning how to learn is the greatest skill you can acquire today.", tr: "Öğrenmeyi öğrenmek bugün edinebileceğiniz en büyük beceridir." },
+                { cat: "daily", en: "Clear thinking requires taking a quiet moment away from constant distractions.", tr: "Net düşünmek sürekli dikkat dağıtıcılardan uzak sessiz bir an ayırmayı gerektirir." },
+                { cat: "daily", en: "Success is the sum of small efforts repeated day in and day out.", tr: "Başarı her gün tekrarlanan küçük çabaların toplamıdır." },
+                { cat: "daily", en: "Patience and persistence can overcome almost any obstacle in your path.", tr: "Sabır ve azim yolunuzdaki neredeyse her engelin üstesinden gelebilir." },
+                { cat: "daily", en: "Traveling to new places teaches you to see the world from fresh perspectives.", tr: "Yeni yerlere seyahat etmek dünyayı taze bakış açılarından görmeyi öğretir." },
+                { cat: "daily", en: "Drinking enough water and sleeping well are essential for sharp mental focus.", tr: "Yeterince su içmek ve iyi uyumak keskin zihinsel odaklanma için gereklidir." },
+                { cat: "daily", en: "True confidence comes from preparation and honest self reflection.", tr: "Gerçek özgüven hazırlıktan ve dürüst öz değerlendirmeden gelir." },
+                { cat: "daily", en: "Listen carefully when others speak because everyone has something to teach.", tr: "Başkaları konuşurken dikkatle dinleyin çünkü herkesin öğretecek bir şeyi vardır." },
+                { cat: "daily", en: "A calm mind brings inner strength and self confidence in difficult times.", tr: "Sakin bir zihin zor zamanlarda içsel güç ve özgüven getirir." },
+                { cat: "daily", en: "Your future is created by what you choose to do right now today.", tr: "Geleceğiniz tam şu an bugün yapmayı seçtiğiniz şeylerle yaratılır." },
+                { cat: "daily", en: "Mistakes are proof that you are trying and stepping outside your comfort zone.", tr: "Hatalar denediğinizin ve konfor alanınızın dışına çıktığınızın kanıtıdır." },
+                { cat: "daily", en: "Simplicity is about subtracting the obvious and adding the meaningful.", tr: "Sadelik bariz olanı çıkarmak ve anlamlı olanı eklemekle ilgilidir." },
+                { cat: "daily", en: "Time is the most valuable resource we have so spend it wisely.", tr: "Zaman sahip olduğumuz en değerli kaynaktır bu yüzden onu akıllıca harcayın." },
+                { cat: "daily", en: "Curiosity keeps the mind active and opens doors to unexpected opportunities.", tr: "Merak zihni aktif tutar ve beklenmedik fırsatların kapılarını açar." },
+                { cat: "daily", en: "Could you please tell me how to get to the nearest train station?", tr: "En yakın tren istasyonuna nasıl gidebileceğimi söyleyebilir misiniz?" },
+                { cat: "daily", en: "I usually wake up early in the morning to drink coffee and read the news.", tr: "Genellikle kahve içmek ve haberleri okumak için sabah erkenden uyanırım." },
+                { cat: "daily", en: "The weather forecast says it will rain heavily throughout the weekend.", tr: "Hava tahmini hafta sonu boyunca şiddetli yağmur yağacağını söylüyor." },
+                { cat: "daily", en: "Regular physical exercise boosts your mood and strengthens your immune system.", tr: "Düzenli fiziksel egzersiz ruh halinizi iyileştirir ve bağışıklık sisteminizi güçlendirir." },
+                { cat: "daily", en: "She decided to learn a second language before moving abroad for work.", tr: "İş için yurt dışına taşınmadan önce ikinci bir dil öğrenmeye karar verdi." },
+                { cat: "daily", en: "Cooking fresh meals at home is much healthier and cheaper than eating out.", tr: "Evde taze yemek pişirmek dışarıda yemekten çok daha sağlıklı ve ucuzdur." },
+                { cat: "daily", en: "We spent the entire afternoon walking along the quiet coastal path.", tr: "Bütün öğleden sonrayı sakin sahil yolu boyunca yürüyerek geçirdik." },
+                { cat: "daily", en: "Always double check your passport and tickets before leaving for the airport.", tr: "Havalimanına doğru yola çıkmadan önce pasaportunuzu ve biletlerinizi mutlaka tekrar kontrol edin." },
+                { cat: "daily", en: "A good friend is someone who stands by you during challenging moments.", tr: "İyi bir arkadaş zorlu anlarda yanınızda duran kişidir." },
+                { cat: "daily", en: "Saving a small portion of your monthly income builds financial security.", tr: "Aylık gelirinizin küçük bir kısmını biriktirmek finansal güvence oluşturur." },
+                { cat: "daily", en: "The museum displays ancient artifacts from several different civilizations.", tr: "Müze birkaç farklı medeniyetten kalma antik eserleri sergiliyor." },
+                { cat: "daily", en: "Please remember to turn off all the lights before locking the front door.", tr: "Ön kapıyı kilitlemeden önce tüm ışıkları kapatmayı lütfen unutmayın." },
+                { cat: "daily", en: "Speaking slowly and clearly is much better than rushing through sentences.", tr: "Yavaş ve net konuşmak cümleleri aceleyle söylemekten çok daha iyidir." },
+                { cat: "daily", en: "Every morning brings a fresh opportunity to improve upon yesterday.", tr: "Her sabah dünün üzerine bir şeyler koymak için taze bir fırsat getirir." },
+                { cat: "daily", en: "Honesty and mutual respect form the backbone of any healthy relationship.", tr: "Dürüstlük ve karşılıklı saygı her sağlıklı ilişkinin bel kemiğini oluşturur." },
+                { cat: "daily", en: "Public transportation in big cities saves time and reduces traffic congestion.", tr: "Büyük şehirlerde toplu taşıma zaman kazandırır ve trafik sıkışıklığını azaltır." },
+                { cat: "daily", en: "He apologized sincerely for arriving late to the family dinner last night.", tr: "Dün geceki aile yemeğine geç kaldığı için içtenlikle özür diledi." },
+                { cat: "daily", en: "Nature always wears the colors of the spirit across all four seasons.", tr: "Doğa dört mevsim boyunca her zaman ruhun renklerini taşır." },
+                { cat: "daily", en: "Writing down your daily goals increases the likelihood of completing them.", tr: "Günlük hedeflerinizi yazmak onları tamamlama olasılığını artırır." },
+                { cat: "daily", en: "Take a deep breath whenever you feel overwhelmed by sudden pressure.", tr: "Ani baskı altında bunalmış hissettiğiniz her an derin bir nefes alın." },
+                { cat: "daily", en: "The library is the quietest place on campus to study for final exams.", tr: "Kütüphane final sınavlarına çalışmak için kampüsteki en sessiz yerdir." },
+                { cat: "daily", en: "Learning from constructive criticism helps you grow both personally and socially.", tr: "Yapıcı eleştirilerden ders çıkarmak hem kişisel hem sosyal olarak gelişmenize yardımcı olur." },
+                { cat: "daily", en: "They organized a surprise celebration for their parents twentieth anniversary.", tr: "Ebeveynlerinin yirminci yıl dönümü için sürpriz bir kutlama düzenlediler." },
+                { cat: "daily", en: "Quality sleep restores your memory and prepares your brain for the next day.", tr: "Kaliteli uyku hafızanızı yeniler ve beyninizi ertesi güne hazırlar." },
+                { cat: "daily", en: "Never hesitate to ask questions when something does not make sense to you.", tr: "Bir şey size mantıklı gelmediğinde soru sormaktan asla çekinmeyin." },
+
+                // İş & Akademik (Business) - 30 Cümle
+                { cat: "business", en: "Effective communication is the foundation of every successful global team.", tr: "Etkili iletişim her başarılı küresel ekibin temelidir." },
+                { cat: "business", en: "We need to analyze the quarterly data before making a final decision.", tr: "Nihai bir karar vermeden önce üç aylık verileri analiz etmemiz gerekiyor." },
+                { cat: "business", en: "Clear goals and measurable milestones keep complex projects on track.", tr: "Net hedefler ve ölçülebilir kilometre taşları karmaşık projeleri yolunda tutar." },
+                { cat: "business", en: "Critical thinking allows professionals to solve problems objectively and quickly.", tr: "Eleştirel düşünme profesyonellerin sorunları nesnel ve hızlı çözmesini sağlar." },
+                { cat: "business", en: "The research paper demonstrates a strong correlation between practice and fluency.", tr: "Araştırma makalesi pratik ile akıcılık arasında güçlü bir ilişki olduğunu gösteriyor." },
+                { cat: "business", en: "Prioritizing high impact tasks increases productivity without causing burnout.", tr: "Yüksek etkili görevlere öncelik vermek tükenmişliğe yol açmadan verimliliği artırır." },
+                { cat: "business", en: "Constructive feedback helps colleagues recognize blind spots and grow faster.", tr: "Yapıcı geri bildirim meslektaşların kör noktaları fark etmesine ve hızlı gelişmesine yardım eder." },
+                { cat: "business", en: "Strategic planning requires balancing short term needs with long term vision.", tr: "Stratejik planlama kısa vadeli ihtiyaçlarla uzun vadeli vizyonu dengelemeyi gerektirir." },
+                { cat: "business", en: "Please review the attached contract and confirm your approval by Friday.", tr: "Lütfen ekteki sözleşmeyi inceleyin ve Cuma gününe kadar onayınızı bildirin." },
+                { cat: "business", en: "Innovation happens when diverse perspectives collaborate toward a shared purpose.", tr: "Yenilik farklı bakış açıları ortak bir amaç doğrultusunda işbirliği yaptığında gerçekleşir." },
+                { cat: "business", en: "Reliable evidence is essential to support every claim in an academic essay.", tr: "Akademik bir makaledeki her iddiayı desteklemek için güvenilir kanıt şarttır." },
+                { cat: "business", en: "Adapting quickly to market changes gives companies a competitive advantage.", tr: "Pazar değişikliklerine hızla uyum sağlamak şirketlere rekabet avantajı kazandırır." },
+                { cat: "business", en: "Transparent leadership builds lasting trust across all levels of an organization.", tr: "Şeffaf liderlik bir kurumun tüm kademelerinde kalıcı güven inşa eder." },
+                { cat: "business", en: "Meeting tight deadlines requires careful resource allocation and teamwork.", tr: "Sıkı teslim tarihlerine yetişmek dikkatli kaynak tahsisi ve ekip çalışması gerektirir." },
+                { cat: "business", en: "Continuous professional development is vital in a rapidly changing economy.", tr: "Sürekli mesleki gelişim hızla değişen bir ekonomide hayati önem taşır." },
+                { cat: "business", en: "Our primary objective is to deliver exceptional value to every customer.", tr: "Temel hedefimiz her müşteriye olağanüstü değer sunmaktır." },
+                { cat: "business", en: "Accurate financial forecasting reduces uncertainty during economic fluctuations.", tr: "Doğru finansal öngörü ekonomik dalgalanmalar sırasındaki belirsizliği azaltır." },
+                { cat: "business", en: "Negotiation succeeds when both parties focus on mutual long term benefits.", tr: "Müzakere her iki taraf da karşılıklı uzun vadeli faydalara odaklandığında başarılı olur." },
+                { cat: "business", en: "Well structured presentations convey complex ideas with clarity and confidence.", tr: "İyi yapılandırılmış sunumlar karmaşık fikirleri netlik ve özgüvenle aktarır." },
+                { cat: "business", en: "Accountability means taking full ownership of both actions and outcomes.", tr: "Sorumluluk hem eylemlerin hem de sonuçların tam sahipliğini üstlenmek demektir." },
+                { cat: "business", en: "The board of directors approved the annual budget during yesterday morning session.", tr: "Yönetim kurulu dünkü sabah oturumunda yıllık bütçeyi onayladı." },
+                { cat: "business", en: "Diversifying revenue streams protects a business against unexpected market downturns.", tr: "Gelir akışlarını çeşitlendirmek bir işletmeyi beklenmedik piyasa düşüşlerine karşı korur." },
+                { cat: "business", en: "Ethical business practices foster customer loyalty and long term brand reputation.", tr: "Etik iş uygulamaları müşteri sadakatini ve uzun vadeli marka itibarını besler." },
+                { cat: "business", en: "Every researcher must cite external sources accurately to avoid plagiarism.", tr: "Her araştırmacı intihalden kaçınmak için harici kaynakları doğru şekilde alıntılamalıdır." },
+                { cat: "business", en: "Supply chain efficiency directly influences product availability and profit margins.", tr: "Tedarik zinciri verimliliği ürün bulunabilirliğini ve kar marjlarını doğrudan etkiler." },
+                { cat: "business", en: "Mentoring junior employees accelerates knowledge transfer across departments.", tr: "Kıdemsiz çalışanlara mentorluk yapmak departmanlar arası bilgi aktarımını hızlandırır." },
+                { cat: "business", en: "Detailed feasibility studies minimize financial risks before launching new ventures.", tr: "Detaylı yapılabilirlik çalışmaları yeni girişimler başlatmadan önce finansal riskleri en aza indirir." },
+                { cat: "business", en: "Customer satisfaction surveys provide actionable insights for service improvement.", tr: "Müşteri memnuniyeti anketleri hizmet iyileştirmesi için uygulanabilir içgörüler sağlar." },
+                { cat: "business", en: "Strong analytical skills are highly valued in modern data driven industries.", tr: "Güçlü analitik beceriler modern veri odaklı endüstrilerde çok değerlidir." },
+                { cat: "business", en: "Clear delegation empowers team members and prevents management bottlenecks.", tr: "Net yetki devri ekip üyelerini güçlendirir ve yönetim darboğazlarını önler." },
+
+                // Yazılım & Teknoloji (Tech) - 30 Cümle
+                { cat: "tech", en: "Clean code always looks like it was written by someone who cares.", tr: "Temiz kod her zaman işine özen gösteren biri tarafından yazılmış gibi görünür." },
+                { cat: "tech", en: "Premature optimization is the root of all evil in software engineering.", tr: "Erken optimizasyon yazılım mühendisliğindeki tüm kötülüklerin köküdür." },
+                { cat: "tech", en: "Always validate user input on the server side to prevent security vulnerabilities.", tr: "Güvenlik açıklarını önlemek için kullanıcı girdisini her zaman sunucu tarafında doğrulayın." },
+                { cat: "tech", en: "Proper database indexing dramatically reduces query execution time under heavy load.", tr: "Doğru veritabanı indeksleme yoğun yük altında sorgu çalışma süresini önemli ölçüde azaltır." },
+                { cat: "tech", en: "Automated unit tests give developers confidence when refactoring legacy modules.", tr: "Otomatik birim testleri eski modülleri yeniden düzenlerken geliştiricilere güven verir." },
+                { cat: "tech", en: "Asynchronous programming keeps the user interface responsive during network requests.", tr: "Eşzamansız programlama ağ istekleri sırasında kullanıcı arayüzünü duyarlı tutar." },
+                { cat: "tech", en: "Version control allows teams to collaborate safely and track every code change.", tr: "Sürüm kontrolü ekiplerin güvenle işbirliği yapmasını ve her kod değişikliğini izlemesini sağlar." },
+                { cat: "tech", en: "Caching frequently accessed data lowers latency and saves server bandwidth.", tr: "Sık erişilen verileri önbelleğe almak gecikmeyi düşürür ve sunucu bant genişliğinden tasarruf sağlar." },
+                { cat: "tech", en: "Readable variable names eliminate the need for unnecessary inline comments.", tr: "Okunabilir değişken isimleri gereksiz satır içi yorumlara olan ihtiyacı ortadan kaldırır." },
+                { cat: "tech", en: "Distributed systems must gracefully handle network partitions and hardware failures.", tr: "Dağıtık sistemler ağ kesintilerini ve donanım arızalarını zarifçe yönetmelidir." },
+                { cat: "tech", en: "Encryption protects sensitive data both in transit and at rest in storage.", tr: "Şifreleme hassas verileri hem aktarım sırasında hem de depolamada korur." },
+                { cat: "tech", en: "Modular architecture makes applications easier to test maintain and scale.", tr: "Modüler mimari uygulamaların test edilmesini bakımını ve ölçeklenmesini kolaylaştırır." },
+                { cat: "tech", en: "Always handle exceptions properly instead of silently ignoring runtime errors.", tr: "Çalışma zamanı hatalarını sessizce görmezden gelmek yerine istisnaları her zaman düzgün yönetin." },
+                { cat: "tech", en: "Consistent API design reduces integration friction for frontend and mobile clients.", tr: "Tutarlı API tasarımı ön yüz ve mobil istemciler için entegrasyon zorluğunu azaltır." },
+                { cat: "tech", en: "Debugging is twice as hard as writing the code in the first place.", tr: "Hata ayıklamak kodu ilk etapta yazmaktan iki kat daha zordur." },
+                { cat: "tech", en: "Continuous integration automatically builds and verifies every commit before deployment.", tr: "Sürekli entegrasyon yayınlamadan önce her değişikliği otomatik olarak derler ve doğrular." },
+                { cat: "tech", en: "Memory leaks occur when allocated resources are never released back to the system.", tr: "Bellek sızıntıları ayrılan kaynaklar sisteme geri bırakılmadığında meydana gelir." },
+                { cat: "tech", en: "Understanding algorithms and data structures helps you write efficient software.", tr: "Algoritmaları ve veri yapılarını anlamak verimli yazılım yazmanıza yardımcı olur." },
+                { cat: "tech", en: "Containers package an application with all its dependencies for reliable deployment.", tr: "Konteynerler güvenilir yayınlama için bir uygulamayı tüm bağımlılıklarıyla birlikte paketler." },
+                { cat: "tech", en: "Good documentation saves hours of confusion for future maintainers of the project.", tr: "İyi dokümantasyon projenin gelecekteki geliştiricilerini saatler sürecek kafa karışıklığından kurtarır." },
+                { cat: "tech", en: "Zero downtime deployments ensure uninterrupted service for active global users.", tr: "Kesintisiz yayınlamalar aktif küresel kullanıcılar için kesintisiz hizmet sağlar." },
+                { cat: "tech", en: "Load balancers distribute incoming network traffic evenly across multiple servers.", tr: "Yük dengeleyiciler gelen ağ trafiğini birden fazla sunucuya eşit olarak dağıtır." },
+                { cat: "tech", en: "Strongly typed languages catch many common programming errors at compile time.", tr: "Güçlü tipli diller birçok yaygın programlama hatasını derleme zamanında yakalar." },
+                { cat: "tech", en: "Regular automated backups are the last line of defense against data loss.", tr: "Düzenli otomatik yedeklemeler veri kaybına karşı son savunma hattıdır." },
+                { cat: "tech", en: "Profiling your application reveals where CPU and memory bottlenecks actually hide.", tr: "Uygulamanızın profilini çıkarmak işlemci ve bellek darboğazlarının nerede gizlendiğini ortaya çıkarır." },
+                { cat: "tech", en: "Rate limiting protects public endpoints from abuse and denial of service attacks.", tr: "Hız sınırlama herkese açık uç noktaları kötüye kullanımdan ve hizmet reddi saldırılarından korur." },
+                { cat: "tech", en: "Decoupling business logic from user interface components simplifies unit testing.", tr: "İş mantığını kullanıcı arayüzü bileşenlerinden ayırmak birim testlerini basitleştirir." },
+                { cat: "tech", en: "Immutable data structures prevent accidental side effects in concurrent applications.", tr: "Değiştirilemez veri yapıları eşzamanlı uygulamalarda kazara oluşan yan etkileri önler." },
+                { cat: "tech", en: "Code reviews foster shared ownership and elevate overall engineering standards.", tr: "Kod incelemeleri ortak sahiplenmeyi teşvik eder ve genel mühendislik standartlarını yükseltir." },
+                { cat: "tech", en: "Observability tools combine logs metrics and traces to diagnose production issues.", tr: "Gözlemlenebilirlik araçları canlı ortam sorunlarını teşhis etmek için günlükleri metrikleri ve izleri birleştirir." }
+            ];
+
+            const CATEGORY_NAMES = {
+                all: "Tümü",
+                daily: "Günlük Hayat",
+                business: "İş & Akademik",
+                tech: "Yazılım & Teknoloji",
+                custom: "Özel Metin"
+            };
+
+            const STORAGE_KEY = "typeflow_bilingual_prefs_v3";
+            const REVIEW_STORAGE_KEY = "typeflow_review_queue_v1";
+
+            const state = {
+                order: "en-tr",
+                mode: "word",
+                level: "level1", // "level1" | "level2" | "review"
+                timeLimit: 0, // 0 = Sınırsız, 10, 30, 60 (saniye)
+                timeLeft: 0,
+                timerInterval: null,
+                timeUp: false,
+                category: "all",
+                englishKeyboardMode: false,
+                showHint: true,
+                currentLang: "en",
+                pairIndex: 0,
+                level1Deck: [],
+                level1Cursor: 0,
+                customPair: null,
+                words: [],
+                wordIndex: 0,
+                typedHistory: [],
+                currentInput: "",
+                roundHadMistake: false,
+                roundStartTime: null,
+                totalKeystrokes: 0,
+                correctKeystrokes: 0,
+                completedCount: 0,
+                startTime: null,
+                isFocused: true,
+                modalOpen: false,
+                reviewItems: [] // [{ cat, en, tr, score }]
+            };
+
+            const el = {
+                hiddenInput: document.getElementById("hidden-input"),
+                typingCard: document.getElementById("typing-card"),
+                focusOverlay: document.getElementById("focus-overlay"),
+                wordsWrapper: document.getElementById("words-wrapper"),
+                wordsContainer: document.getElementById("words-container"),
+                caret: document.getElementById("caret"),
+                progressFill: document.getElementById("progress-fill"),
+                statWpm: document.getElementById("stat-wpm"),
+                statAcc: document.getElementById("stat-acc"),
+                statDone: document.getElementById("stat-done"),
+                statTimerBox: document.getElementById("stat-timer-box"),
+                statTimer: document.getElementById("stat-timer"),
+                langDot: document.getElementById("lang-dot"),
+                langLabel: document.getElementById("lang-label"),
+                stepHint: document.getElementById("step-hint"),
+                asciiBadge: document.getElementById("ascii-badge"),
+                cardCategoryTag: document.getElementById("card-category-tag"),
+                cardInstruction: document.getElementById("card-instruction"),
+                translationPreview: document.getElementById("translation-preview"),
+                categorySelect: document.getElementById("category-select"),
+                orderGroup: document.getElementById("order-group"),
+                modeGroup: document.getElementById("mode-group"),
+                levelGroup: document.getElementById("level-group"),
+                timeGroup: document.getElementById("time-group"),
+                reviewBadge: document.getElementById("review-badge"),
+                btnRestart: document.getElementById("btn-restart"),
+                btnSkip: document.getElementById("btn-skip"),
+                btnOpenSettings: document.getElementById("btn-open-settings"),
+                btnCloseSettings: document.getElementById("btn-close-settings"),
+                btnDoneSettings: document.getElementById("btn-done-settings"),
+                settingsModal: document.getElementById("settings-modal"),
+                settingsActiveDot: document.getElementById("settings-active-dot"),
+                toggleAscii: document.getElementById("toggle-ascii"),
+                toggleHint: document.getElementById("toggle-hint"),
+                btnOpenCustom: document.getElementById("btn-open-custom"),
+                btnCloseCustom: document.getElementById("btn-close-custom"),
+                btnCancelCustom: document.getElementById("btn-cancel-custom"),
+                btnSaveCustom: document.getElementById("btn-save-custom"),
+                customModal: document.getElementById("custom-modal"),
+                customEn: document.getElementById("custom-en"),
+                customTr: document.getElementById("custom-tr"),
+                resultModal: document.getElementById("result-modal"),
+                btnCloseResult: document.getElementById("btn-close-result"),
+                btnRestartResult: document.getElementById("btn-restart-result"),
+                resWpm: document.getElementById("res-wpm"),
+                resAcc: document.getElementById("res-acc"),
+                resDone: document.getElementById("res-done"),
+                resTime: document.getElementById("res-time"),
+                resDetail: document.getElementById("res-detail")
+            };
+
+            function stopTimer() {
+                if (state.timerInterval) {
+                    clearInterval(state.timerInterval);
+                    state.timerInterval = null;
+                }
+            }
+
+            function renderTimerDisplay() {
+                if (state.timeLimit <= 0) {
+                    el.statTimerBox.style.display = "none";
+                    return;
+                }
+                el.statTimerBox.style.display = "flex";
+                el.statTimer.textContent = state.timeLeft + "s";
+                el.statTimer.classList.remove("accent", "timer-warn", "timer-danger");
+                if (state.timeLeft <= 5) {
+                    el.statTimer.classList.add("timer-danger");
+                } else if (state.timeLeft <= 10) {
+                    el.statTimer.classList.add("timer-warn");
+                } else {
+                    el.statTimer.classList.add("accent");
+                }
+            }
+
+            function finishTimedTest() {
+                stopTimer();
+                state.timeUp = true;
+                state.timeLeft = 0;
+                renderTimerDisplay();
+
+                const elapsedMinutes = Math.max(state.timeLimit / 60, 1 / 60);
+                const finalWpm = Math.round((state.correctKeystrokes / 5) / elapsedMinutes);
+                const finalAcc = state.totalKeystrokes === 0
+                    ? 100
+                    : Math.round((state.correctKeystrokes / state.totalKeystrokes) * 100);
+
+                el.statWpm.textContent = String(finalWpm);
+                el.statAcc.textContent = finalAcc + "%";
+
+                el.resWpm.textContent = String(finalWpm);
+                el.resAcc.textContent = finalAcc + "%";
+                el.resDone.textContent = String(state.completedCount);
+                el.resTime.textContent = state.timeLimit + "s";
+                el.resDetail.textContent = state.timeLimit + " saniyede toplam " + state.correctKeystrokes + " doğru vuruş (" + state.totalKeystrokes + " toplam tuş) gerçekleştirdiniz.";
+
+                state.modalOpen = true;
+                el.resultModal.classList.remove("hidden");
+                el.focusOverlay.classList.add("hidden");
+            }
+
+            function startTimerIfNeeded() {
+                if (state.timeLimit <= 0 || state.timerInterval || state.timeUp) return;
+                const endTimestamp = Date.now() + state.timeLimit * 1000;
+                state.timerInterval = setInterval(function () {
+                    const remaining = Math.ceil((endTimestamp - Date.now()) / 1000);
+                    if (remaining <= 0) {
+                        finishTimedTest();
+                    } else {
+                        state.timeLeft = remaining;
+                        renderTimerDisplay();
+                        updateStats();
+                    }
+                }, 200);
+            }
+
+            function loadPrefs() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (typeof parsed.englishKeyboardMode === "boolean") {
+                            state.englishKeyboardMode = parsed.englishKeyboardMode;
+                        }
+                        if (typeof parsed.showHint === "boolean") {
+                            state.showHint = parsed.showHint;
+                        }
+                    }
+                    const savedReview = localStorage.getItem(REVIEW_STORAGE_KEY);
+                    if (savedReview) {
+                        const parsedReview = JSON.parse(savedReview);
+                        if (Array.isArray(parsedReview)) {
+                            state.reviewItems = parsedReview.filter(function (item) {
+                                return item && typeof item.en === "string" && typeof item.tr === "string";
+                            });
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            function savePrefs() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        englishKeyboardMode: state.englishKeyboardMode,
+                        showHint: state.showHint
+                    }));
+                } catch (e) {}
+            }
+
+            function saveReviewQueue() {
+                try {
+                    localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(state.reviewItems.slice(0, 150)));
+                } catch (e) {}
+                updateReviewBadge();
+            }
+
+            function updateReviewBadge() {
+                if (!el.reviewBadge) return;
+                const count = state.reviewItems.length;
+                el.reviewBadge.textContent = String(count);
+                el.reviewBadge.classList.toggle("empty", count === 0);
+            }
+
+            function recordStruggle(pair) {
+                if (!pair || !pair.en || !pair.tr || pair.cat === "custom") return;
+                const key = pair.en.toLowerCase();
+                const existingIdx = state.reviewItems.findIndex(function (item) {
+                    return item.en.toLowerCase() === key;
+                });
+                if (existingIdx !== -1) {
+                    state.reviewItems[existingIdx].score = Math.min(5, (state.reviewItems[existingIdx].score || 1) + 1);
+                } else {
+                    state.reviewItems.unshift({
+                        cat: pair.cat || "daily",
+                        en: pair.en,
+                        tr: pair.tr,
+                        score: 2
+                    });
+                }
+                saveReviewQueue();
+            }
+
+            function recordMastery(pair) {
+                if (!pair || !pair.en) return;
+                const key = pair.en.toLowerCase();
+                const existingIdx = state.reviewItems.findIndex(function (item) {
+                    return item.en.toLowerCase() === key;
+                });
+                if (existingIdx !== -1) {
+                    state.reviewItems[existingIdx].score = (state.reviewItems[existingIdx].score || 1) - 1;
+                    if (state.reviewItems[existingIdx].score <= 0) {
+                        state.reviewItems.splice(existingIdx, 1);
+                    }
+                    saveReviewQueue();
+                }
+            }
+
+            function shuffleArray(arr) {
+                const copy = arr.slice();
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const temp = copy[i];
+                    copy[i] = copy[j];
+                    copy[j] = temp;
+                }
+                return copy;
+            }
+
+            function rebuildLevel1Deck() {
+                const base = getBasePoolForCategory(LEVEL1_CORE_POOL);
+                state.level1Deck = shuffleArray(base);
+                state.level1Cursor = 0;
+            }
+
+            function toEnglishKeyboardChars(str) {
+                if (!str) return "";
+                const map = {
+                    "ç": "c", "Ç": "C",
+                    "ğ": "g", "Ğ": "G",
+                    "ı": "i", "İ": "I",
+                    "ö": "o", "Ö": "O",
+                    "ş": "s", "Ş": "S",
+                    "ü": "u", "Ü": "U"
+                };
+                return str.replace(/[çÇğĞıİöÖşŞüÜ]/g, function (ch) {
+                    return map[ch] || ch;
+                });
+            }
+
+            function getBasePoolForCategory(sourcePool) {
+                if (state.category === "all") return sourcePool;
+                const filtered = sourcePool.filter(function (item) {
+                    return item.cat === state.category;
+                });
+                return filtered.length > 0 ? filtered : sourcePool;
+            }
+
+            function getFilteredPool() {
+                if (state.mode === "text") {
+                    return getBasePoolForCategory(SENTENCE_POOL);
+                }
+
+                if (state.level === "review") {
+                    if (state.reviewItems.length > 0) {
+                        return getBasePoolForCategory(state.reviewItems);
+                    }
+                    return getBasePoolForCategory(LEVEL1_CORE_POOL);
+                }
+
+                if (state.level === "level1") {
+                    if (state.level1Deck.length === 0) {
+                        rebuildLevel1Deck();
+                    }
+                    return state.level1Deck;
+                }
+
+                // Seviye 2: 2.150+ kelimelik tam havuz
+                return getBasePoolForCategory(WORD_POOL);
+            }
+
+            function pickRandomIndex(poolLength, excludeIndex) {
+                if (poolLength <= 1) return 0;
+                let next = Math.floor(Math.random() * poolLength);
+                if (next === excludeIndex) {
+                    next = (next + 1) % poolLength;
+                }
+                return next;
+            }
+
+            function advanceToNextPoolItem() {
+                if (state.mode === "word" && state.level === "level1") {
+                    if (state.level1Deck.length === 0) {
+                        rebuildLevel1Deck();
+                    }
+                    state.level1Cursor += 1;
+                    if (state.level1Cursor >= state.level1Deck.length) {
+                        // Döngü tamamlandığında aynı desteyi karıştırıp tekrar başlat
+                        state.level1Deck = shuffleArray(state.level1Deck);
+                        state.level1Cursor = 0;
+                    }
+                    state.pairIndex = state.level1Cursor;
+                    return;
+                }
+
+                const pool = getFilteredPool();
+                state.pairIndex = pickRandomIndex(pool.length, state.pairIndex);
+            }
+
+            function getCurrentPair() {
+                if (state.customPair) {
+                    return state.customPair;
+                }
+                const pool = getFilteredPool();
+                if (state.mode === "word" && state.level === "level1") {
+                    return pool[state.level1Cursor % pool.length];
+                }
+                return pool[state.pairIndex % pool.length];
+            }
+
+            function getStartingLangForOrder(order) {
+                if (order === "tr-en" || order === "tr") return "tr";
+                return "en";
+            }
+
+            function setupRound(keepProgress) {
+                const pair = getCurrentPair();
+                let rawText = state.currentLang === "en" ? pair.en : pair.tr;
+
+                if (state.englishKeyboardMode) {
+                    rawText = toEnglishKeyboardChars(rawText);
+                }
+
+                const tokens = rawText.trim().split(/\s+/).filter(Boolean);
+                state.words = state.mode === "word" ? [tokens[0] || ""] : tokens;
+
+                if (!keepProgress) {
+                    state.wordIndex = 0;
+                    state.typedHistory = new Array(state.words.length).fill("");
+                    state.currentInput = "";
+                    state.roundHadMistake = false;
+                    state.roundStartTime = null;
+                } else {
+                    if (state.englishKeyboardMode) {
+                        state.typedHistory = state.typedHistory.map(toEnglishKeyboardChars);
+                        state.currentInput = toEnglishKeyboardChars(state.currentInput);
+                    }
+                }
+
+                renderHeaderBadges(pair);
+                renderWords();
+                updateProgress();
+                updateStats();
+                requestAnimationFrame(positionCaret);
+            }
+
+            function renderHeaderBadges(pair) {
+                const isEn = state.currentLang === "en";
+                el.langDot.classList.toggle("tr", !isEn);
+                el.langLabel.textContent = isEn ? "İngilizce (EN)" : "Türkçe (TR)";
+
+                if (state.order === "en-tr") {
+                    el.stepHint.textContent = isEn ? "• Sonraki: Türkçe" : "• Adım 2/2 (TR)";
+                } else if (state.order === "tr-en") {
+                    el.stepHint.textContent = !isEn ? "• Sonraki: İngilizce" : "• Adım 2/2 (EN)";
+                } else if (state.order === "en") {
+                    el.stepHint.textContent = "• Sadece İngilizce";
+                } else {
+                    el.stepHint.textContent = "• Sadece Türkçe";
+                }
+
+                const catKey = state.customPair ? "custom" : (pair.cat || state.category);
+                let tagText = CATEGORY_NAMES[catKey] || "Genel";
+                if (state.mode === "word") {
+                    if (state.level === "level1") {
+                        tagText += " • S1 Döngü (" + ((state.level1Cursor % Math.max(1, state.level1Deck.length)) + 1) + "/" + state.level1Deck.length + ")";
+                    } else if (state.level === "level2") {
+                        tagText += " • S2 (" + WORD_POOL.length + " Kelime)";
+                    } else if (state.level === "review") {
+                        tagText += state.reviewItems.length > 0
+                            ? " • Tekrar (" + state.reviewItems.length + ")"
+                            : " • Tekrar Listesi Boş (Temel Set)";
+                    }
+                }
+                el.cardCategoryTag.textContent = tagText;
+
+                if (state.mode === "word" && state.level === "review" && state.reviewItems.length === 0) {
+                    el.cardInstruction.textContent = "Henüz zorlandığınız kelime yok — hata yaptıklarınız otomatik buraya eklenir";
+                } else {
+                    el.cardInstruction.textContent = state.mode === "word"
+                        ? "Kelimeyi yazın ve Boşluk (Space) tuşuna basın"
+                        : "Metni yazın; kelimeler arası Boşluk (Space) kullanın";
+                }
+
+                if (state.showHint) {
+                    let opposite = isEn ? pair.tr : pair.en;
+                    if (state.englishKeyboardMode) {
+                        opposite = toEnglishKeyboardChars(opposite);
+                    }
+                    el.translationPreview.textContent = (isEn ? "TR: " : "EN: ") + opposite;
+                } else {
+                    el.translationPreview.textContent = "";
+                }
+
+                el.asciiBadge.classList.toggle("visible", state.englishKeyboardMode);
+                el.settingsActiveDot.classList.toggle("visible", state.englishKeyboardMode);
+                el.toggleAscii.classList.toggle("on", state.englishKeyboardMode);
+                el.toggleAscii.setAttribute("aria-checked", String(state.englishKeyboardMode));
+                el.toggleHint.classList.toggle("on", state.showHint);
+                el.toggleHint.setAttribute("aria-checked", String(state.showHint));
+                updateReviewBadge();
+            }
+
+            function renderWords() {
+                el.wordsWrapper.classList.toggle("single-word-center", state.mode === "word");
+                el.wordsContainer.innerHTML = "";
+
+                state.words.forEach(function (word, wIdx) {
+                    const wordSpan = document.createElement("span");
+                    wordSpan.className = "word" + (wIdx === state.wordIndex ? " active-word" : "");
+                    wordSpan.dataset.widx = String(wIdx);
+
+                    const typed = wIdx === state.wordIndex ? state.currentInput : (state.typedHistory[wIdx] || "");
+
+                    for (let cIdx = 0; cIdx < word.length; cIdx++) {
+                        const charSpan = document.createElement("span");
+                        charSpan.className = "char";
+                        charSpan.textContent = word[cIdx];
+
+                        if (cIdx < typed.length) {
+                            if (typed[cIdx] === word[cIdx]) {
+                                charSpan.classList.add("correct");
+                            } else {
+                                charSpan.classList.add("incorrect");
+                            }
+                        } else {
+                            charSpan.classList.add("untyped");
+                        }
+                        wordSpan.appendChild(charSpan);
+                    }
+
+                    if (typed.length > word.length) {
+                        for (let eIdx = word.length; eIdx < typed.length; eIdx++) {
+                            const extraSpan = document.createElement("span");
+                            extraSpan.className = "char extra";
+                            extraSpan.textContent = typed[eIdx];
+                            wordSpan.appendChild(extraSpan);
+                        }
+                    }
+
+                    el.wordsContainer.appendChild(wordSpan);
+                });
+            }
+
+            function positionCaret() {
+                const activeWordEl = el.wordsContainer.querySelector('.word[data-widx="' + state.wordIndex + '"]');
+                if (!activeWordEl) return;
+
+                const wrapperRect = el.wordsWrapper.getBoundingClientRect();
+                const chars = activeWordEl.querySelectorAll(".char");
+                const pos = state.currentInput.length;
+
+                let left = 0;
+                let top = 0;
+                let height = 28;
+
+                if (chars.length === 0) {
+                    const wRect = activeWordEl.getBoundingClientRect();
+                    left = wRect.left - wrapperRect.left;
+                    top = wRect.top - wrapperRect.top + el.wordsWrapper.scrollTop;
+                    height = wRect.height || 28;
+                } else if (pos < chars.length) {
+                    const cRect = chars[pos].getBoundingClientRect();
+                    left = cRect.left - wrapperRect.left;
+                    top = cRect.top - wrapperRect.top + el.wordsWrapper.scrollTop;
+                    height = cRect.height || 28;
+                } else {
+                    const lastRect = chars[chars.length - 1].getBoundingClientRect();
+                    left = lastRect.right - wrapperRect.left;
+                    top = lastRect.top - wrapperRect.top + el.wordsWrapper.scrollTop;
+                    height = lastRect.height || 28;
+                }
+
+                el.caret.style.left = left + "px";
+                el.caret.style.top = (top + 3) + "px";
+                el.caret.style.height = Math.max(20, height - 6) + "px";
+
+                const visibleTop = el.wordsWrapper.scrollTop;
+                const visibleBottom = visibleTop + el.wordsWrapper.clientHeight;
+                if (top + height > visibleBottom - 8) {
+                    el.wordsWrapper.scrollTop = top - el.wordsWrapper.clientHeight / 2;
+                } else if (top < visibleTop) {
+                    el.wordsWrapper.scrollTop = Math.max(0, top - 8);
+                }
+            }
+
+            function updateProgress() {
+                const totalChars = state.words.reduce(function (sum, w) { return sum + w.length; }, 0) || 1;
+                let typedChars = 0;
+                for (let i = 0; i < state.wordIndex; i++) {
+                    typedChars += state.words[i].length;
+                }
+                typedChars += Math.min(state.currentInput.length, (state.words[state.wordIndex] || "").length);
+                const pct = Math.min(100, Math.round((typedChars / totalChars) * 100));
+                el.progressFill.style.width = pct + "%";
+            }
+
+            function updateStats() {
+                const acc = state.totalKeystrokes === 0
+                    ? 100
+                    : Math.round((state.correctKeystrokes / state.totalKeystrokes) * 100);
+                el.statAcc.textContent = acc + "%";
+                el.statDone.textContent = String(state.completedCount);
+
+                if (state.startTime && state.correctKeystrokes > 0) {
+                    const rawElapsedSec = (Date.now() - state.startTime) / 1000;
+                    const effectiveSec = state.timeLimit > 0 ? Math.min(rawElapsedSec, state.timeLimit) : rawElapsedSec;
+                    const elapsedMinutes = Math.max(effectiveSec / 60, 1 / 60);
+                    const wpm = Math.round((state.correctKeystrokes / 5) / elapsedMinutes);
+                    el.statWpm.textContent = String(wpm);
+                } else {
+                    el.statWpm.textContent = "0";
+                }
+            }
+
+            function advanceAfterCompletion() {
+                state.completedCount += 1;
+                const currentPair = getCurrentPair();
+
+                // Tek kelime modunda hata yapıldıysa veya çok yavaş yazıldıysa Tekrar havuzuna ekle
+                if (state.mode === "word" && !state.customPair) {
+                    const durationSec = state.roundStartTime ? (Date.now() - state.roundStartTime) / 1000 : 0;
+                    const expectedSec = Math.max(3.5, (currentPair.en.length + currentPair.tr.length) * 0.42);
+                    const struggled = state.roundHadMistake || durationSec > expectedSec;
+
+                    if (struggled) {
+                        recordStruggle(currentPair);
+                    } else if (state.level === "review") {
+                        recordMastery(currentPair);
+                    }
+                }
+
+                if (state.order === "en-tr") {
+                    if (state.currentLang === "en") {
+                        state.currentLang = "tr";
+                        setupRound(false);
+                        return;
+                    } else {
+                        state.currentLang = "en";
+                    }
+                } else if (state.order === "tr-en") {
+                    if (state.currentLang === "tr") {
+                        state.currentLang = "en";
+                        setupRound(false);
+                        return;
+                    } else {
+                        state.currentLang = "tr";
+                    }
+                } else {
+                    state.currentLang = state.order;
+                }
+
+                if (!state.customPair) {
+                    advanceToNextPoolItem();
+                }
+                setupRound(false);
+            }
+
+            function handleCharacter(rawChar) {
+                if (state.timeUp) return;
+                if (!state.startTime) {
+                    state.startTime = Date.now();
+                    startTimerIfNeeded();
+                }
+                if (!state.roundStartTime) {
+                    state.roundStartTime = Date.now();
+                }
+
+                let ch = rawChar;
+                if (state.englishKeyboardMode) {
+                    ch = toEnglishKeyboardChars(ch);
+                }
+
+                const targetWord = state.words[state.wordIndex] || "";
+                if (state.currentInput.length >= targetWord.length + 8) return;
+
+                const idx = state.currentInput.length;
+                state.totalKeystrokes += 1;
+                if (idx < targetWord.length && ch === targetWord[idx]) {
+                    state.correctKeystrokes += 1;
+                } else {
+                    state.roundHadMistake = true;
+                }
+
+                state.currentInput += ch;
+
+                el.caret.classList.remove("idle");
+                clearTimeout(el.caret._idleTimer);
+                el.caret._idleTimer = setTimeout(function () {
+                    el.caret.classList.add("idle");
+                }, 550);
+
+                renderWords();
+                updateProgress();
+                updateStats();
+                positionCaret();
+
+                if (state.wordIndex === state.words.length - 1 && state.currentInput === targetWord) {
+                    setTimeout(function () {
+                        advanceAfterCompletion();
+                    }, 90);
+                }
+            }
+
+            function handleSpace() {
+                if (state.currentInput.length === 0) return;
+
+                const targetWord = state.words[state.wordIndex] || "";
+                state.typedHistory[state.wordIndex] = state.currentInput;
+
+                if (state.wordIndex < state.words.length - 1) {
+                    state.totalKeystrokes += 1;
+                    if (state.currentInput === targetWord) {
+                        state.correctKeystrokes += 1;
+                    }
+                    state.wordIndex += 1;
+                    state.currentInput = "";
+                    renderWords();
+                    updateProgress();
+                    updateStats();
+                    positionCaret();
+                } else {
+                    advanceAfterCompletion();
+                }
+            }
+
+            function handleBackspace(ctrlPressed) {
+                if (ctrlPressed) {
+                    state.currentInput = "";
+                } else if (state.currentInput.length > 0) {
+                    state.currentInput = state.currentInput.slice(0, -1);
+                } else if (state.wordIndex > 0) {
+                    state.wordIndex -= 1;
+                    state.currentInput = state.typedHistory[state.wordIndex] || "";
+                }
+
+                renderWords();
+                updateProgress();
+                positionCaret();
+            }
+
+            function skipNext() {
+                if (state.customPair) {
+                    state.customPair = null;
+                }
+                advanceToNextPoolItem();
+                state.currentLang = getStartingLangForOrder(state.order);
+                setupRound(false);
+                focusInput();
+            }
+
+            function resetAll() {
+                stopTimer();
+                state.timeUp = false;
+                state.timeLeft = state.timeLimit;
+                state.totalKeystrokes = 0;
+                state.correctKeystrokes = 0;
+                state.completedCount = 0;
+                state.startTime = null;
+                state.currentLang = getStartingLangForOrder(state.order);
+                renderTimerDisplay();
+                setupRound(false);
+                focusInput();
+            }
+
+            function focusInput() {
+                if (state.modalOpen) return;
+                el.hiddenInput.focus({ preventScroll: true });
+                state.isFocused = true;
+                el.typingCard.classList.add("focused");
+                el.focusOverlay.classList.add("hidden");
+            }
+
+            document.addEventListener("keydown", function (e) {
+                if (state.modalOpen) {
+                    if (e.key === "Escape") {
+                        closeModals();
+                    } else if (e.key === "Tab" && !el.resultModal.classList.contains("hidden")) {
+                        e.preventDefault();
+                        closeModals();
+                        resetAll();
+                    }
+                    return;
+                }
+
+                if (e.key === "Tab") {
+                    e.preventDefault();
+                    resetAll();
+                    return;
+                }
+
+                if (e.key === "Escape") {
+                    e.preventDefault();
+                    skipNext();
+                    return;
+                }
+
+                if (!state.isFocused) {
+                    focusInput();
+                }
+
+                if (e.ctrlKey || e.metaKey || e.altKey) {
+                    if (e.key === "Backspace" && (e.ctrlKey || e.metaKey)) {
+                        e.preventDefault();
+                        handleBackspace(true);
+                    }
+                    return;
+                }
+
+                if (e.key === "Backspace") {
+                    e.preventDefault();
+                    handleBackspace(false);
+                    return;
+                }
+
+                if (e.key === " ") {
+                    e.preventDefault();
+                    handleSpace();
+                    return;
+                }
+
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (state.currentInput.length > 0) {
+                        handleSpace();
+                    }
+                    return;
+                }
+
+                if (e.key.length === 1) {
+                    e.preventDefault();
+                    handleCharacter(e.key);
+                }
+            });
+
+            el.hiddenInput.addEventListener("input", function () {
+                const val = el.hiddenInput.value;
+                el.hiddenInput.value = "";
+                if (!val || state.modalOpen) return;
+                for (let i = 0; i < val.length; i++) {
+                    if (val[i] === " ") {
+                        handleSpace();
+                    } else {
+                        handleCharacter(val[i]);
+                    }
+                }
+            });
+
+            el.typingCard.addEventListener("click", function () {
+                focusInput();
+            });
+
+            el.hiddenInput.addEventListener("focus", function () {
+                state.isFocused = true;
+                el.typingCard.classList.add("focused");
+                el.focusOverlay.classList.add("hidden");
+            });
+
+            el.hiddenInput.addEventListener("blur", function () {
+                setTimeout(function () {
+                    if (!state.modalOpen && document.activeElement !== el.hiddenInput && document.activeElement !== el.categorySelect) {
+                        state.isFocused = false;
+                        el.typingCard.classList.remove("focused");
+                        el.focusOverlay.classList.remove("hidden");
+                    }
+                }, 120);
+            });
+
+            el.categorySelect.addEventListener("change", function () {
+                state.category = el.categorySelect.value;
+                state.customPair = null;
+                if (state.level === "level1") {
+                    rebuildLevel1Deck();
+                }
+                const pool = getFilteredPool();
+                state.pairIndex = Math.floor(Math.random() * pool.length);
+                state.currentLang = getStartingLangForOrder(state.order);
+                setupRound(false);
+                focusInput();
+            });
+
+            el.orderGroup.addEventListener("click", function (e) {
+                const btn = e.target.closest(".seg-btn");
+                if (!btn) return;
+                el.orderGroup.querySelectorAll(".seg-btn").forEach(function (b) {
+                    b.classList.remove("active");
+                });
+                btn.classList.add("active");
+                state.order = btn.dataset.order;
+                state.currentLang = getStartingLangForOrder(state.order);
+                setupRound(false);
+                focusInput();
+            });
+
+            el.modeGroup.addEventListener("click", function (e) {
+                const btn = e.target.closest(".seg-btn");
+                if (!btn) return;
+                el.modeGroup.querySelectorAll(".seg-btn").forEach(function (b) {
+                    b.classList.remove("active");
+                });
+                btn.classList.add("active");
+                state.mode = btn.dataset.mode;
+                state.customPair = null;
+                if (state.mode === "word" && state.level === "level1") {
+                    rebuildLevel1Deck();
+                }
+                const pool = getFilteredPool();
+                state.pairIndex = Math.floor(Math.random() * pool.length);
+                state.currentLang = getStartingLangForOrder(state.order);
+                setupRound(false);
+                focusInput();
+            });
+
+            el.levelGroup.addEventListener("click", function (e) {
+                const btn = e.target.closest(".seg-btn");
+                if (!btn) return;
+                el.levelGroup.querySelectorAll(".seg-btn").forEach(function (b) {
+                    b.classList.remove("active");
+                });
+                btn.classList.add("active");
+                state.level = btn.dataset.level;
+                state.customPair = null;
+
+                // Seviye seçildiğinde otomatik Tek Kelime moduna geç
+                if (state.mode !== "word") {
+                    state.mode = "word";
+                    el.modeGroup.querySelectorAll(".seg-btn").forEach(function (b) {
+                        b.classList.toggle("active", b.dataset.mode === "word");
+                    });
+                }
+
+                if (state.level === "level1") {
+                    rebuildLevel1Deck();
+                } else {
+                    const pool = getFilteredPool();
+                    state.pairIndex = Math.floor(Math.random() * pool.length);
+                }
+
+                state.currentLang = getStartingLangForOrder(state.order);
+                setupRound(false);
+                focusInput();
+            });
+
+            el.btnRestart.addEventListener("click", resetAll);
+            el.btnSkip.addEventListener("click", skipNext);
+
+            el.timeGroup.addEventListener("click", function (e) {
+                const btn = e.target.closest(".seg-btn");
+                if (!btn) return;
+                el.timeGroup.querySelectorAll(".seg-btn").forEach(function (b) {
+                    b.classList.remove("active");
+                });
+                btn.classList.add("active");
+                state.timeLimit = parseInt(btn.dataset.time, 10) || 0;
+                resetAll();
+            });
+
+            function openSettings() {
+                state.modalOpen = true;
+                el.settingsModal.classList.remove("hidden");
+                el.focusOverlay.classList.add("hidden");
+            }
+
+            function openCustom() {
+                state.modalOpen = true;
+                const pair = getCurrentPair();
+                el.customEn.value = pair.en;
+                el.customTr.value = pair.tr;
+                el.customModal.classList.remove("hidden");
+                el.focusOverlay.classList.add("hidden");
+                setTimeout(function () {
+                    el.customEn.focus();
+                }, 40);
+            }
+
+            function closeModals() {
+                const wasResultOpen = !el.resultModal.classList.contains("hidden");
+                state.modalOpen = false;
+                el.settingsModal.classList.add("hidden");
+                el.customModal.classList.add("hidden");
+                el.resultModal.classList.add("hidden");
+                if (wasResultOpen && state.timeUp) {
+                    resetAll();
+                    return;
+                }
+                focusInput();
+            }
+
+            el.btnCloseResult.addEventListener("click", closeModals);
+            el.btnRestartResult.addEventListener("click", closeModals);
+            el.resultModal.addEventListener("click", function (e) {
+                if (e.target === el.resultModal) closeModals();
+            });
+
+            el.btnOpenSettings.addEventListener("click", openSettings);
+            el.btnCloseSettings.addEventListener("click", closeModals);
+            el.btnDoneSettings.addEventListener("click", closeModals);
+
+            el.settingsModal.addEventListener("click", function (e) {
+                if (e.target === el.settingsModal) closeModals();
+            });
+
+            el.toggleAscii.addEventListener("click", function () {
+                state.englishKeyboardMode = !state.englishKeyboardMode;
+                savePrefs();
+                setupRound(true);
+            });
+
+            el.toggleHint.addEventListener("click", function () {
+                state.showHint = !state.showHint;
+                savePrefs();
+                renderHeaderBadges(getCurrentPair());
+            });
+
+            el.btnOpenCustom.addEventListener("click", openCustom);
+            el.btnCloseCustom.addEventListener("click", closeModals);
+            el.btnCancelCustom.addEventListener("click", closeModals);
+
+            el.customModal.addEventListener("click", function (e) {
+                if (e.target === el.customModal) closeModals();
+            });
+
+            el.btnSaveCustom.addEventListener("click", function () {
+                const enVal = el.customEn.value.trim();
+                const trVal = el.customTr.value.trim();
+                if (!enVal && !trVal) {
+                    closeModals();
+                    return;
+                }
+
+                const finalEn = enVal || trVal;
+                const finalTr = trVal || enVal;
+                const wordCount = finalEn.split(/\s+/).filter(Boolean).length;
+
+                state.customPair = { cat: "custom", en: finalEn, tr: finalTr };
+                state.mode = wordCount > 1 ? "text" : "word";
+
+                el.modeGroup.querySelectorAll(".seg-btn").forEach(function (b) {
+                    b.classList.toggle("active", b.dataset.mode === state.mode);
+                });
+
+                state.currentLang = getStartingLangForOrder(state.order);
+                closeModals();
+                setupRound(false);
+            });
+
+            window.addEventListener("resize", positionCaret);
+
+            loadPrefs();
+            updateReviewBadge();
+            renderTimerDisplay();
+            rebuildLevel1Deck();
+            state.pairIndex = Math.floor(Math.random() * WORD_POOL.length);
+            setupRound(false);
+            focusInput();
+        })();
+    </script>
+</body>
+</html>
